@@ -57,7 +57,7 @@ The bounds say something only for very large $d$, above about $10^{20}$. The con
 | [Chen, Chen and Yang, p. 2 (21 August 2026)](https://arxiv.org/pdf/2608.20644#page=2) | at most $2d/3$ | $d$ above a threshold. Answers Beck's first question. |
 | This paper | $d/2$ | none on $n$. Answers Beck's second question. |
 
-As far as we know, Beck's second question had no earlier answer. [AUDIT.md](AUDIT.md) says where we looked. The [conjectured error of order $\sqrt{d\log d}$, p. 5 (11 August 2026)](https://arxiv.org/pdf/2608.11007#page=5) remains out of reach here.
+As far as we know, Beck's second question had no earlier answer. [AUDIT.md](AUDIT.md) says where we looked. The conjectured error of order $\sqrt{d\log d}$ ([p. 5, 11 August 2026](https://arxiv.org/pdf/2608.11007#page=5)) remains out of reach here.
 
 ## The idea
 
