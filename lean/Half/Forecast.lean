@@ -1,151 +1,97 @@
-import Half.Transfer
-import Half.Scales
-import Half.Window
+import Half.Pool
 
-namespace Half
-open Finset Par
+/-! The cost `T` of a forecast in the cost of a part. -/
+
+namespace Half.Root
+open Finset Real
 noncomputable section
-variable {V : Type} [DecidableEq V] {d : ℕ} {F : Finset (Sym2 V)} {C : Finset V}
 
-open Classical in
-def internal (F : Finset (Sym2 V)) (C : Finset V) := F.filter (Inside C)
+def line (p x P : ℝ) := x - p * log (x/P)
 
-omit [DecidableEq V] in
-@[simp] lemma mem_internal {e : Sym2 V} : e ∈ internal F C ↔ e ∈ F ∧ Inside C e :=
-  by classical exact mem_filter
+lemma line_est {p x P t : ℝ} (hp : 0 < p) (hx : 0 < x) (hP : 0 < P) (ht : 0 ≤ t) :
+    t*(p-x) - 1/2*t^2*p ≤ line p x P - line p p P := by
+  have h : 0 < 1+t := by linarith
+  have a := log_le_sub_one_of_pos (show 0 < (1+t)*(x/p) by positivity)
+  rw [log_mul h.ne' (by positivity),log_div hx.ne' hp.ne'] at a
+  have b := mul_le_mul_of_nonneg_left a hp.le
+  rw [mul_sub,mul_left_comm p (1+t),mul_div_cancel₀ _ hp.ne'] at b
+  rw [line,line,log_div hx.ne' hP.ne',log_div hp.ne' hP.ne']
+  linarith only [b,mul_le_mul_of_nonneg_left (log_lower (by norm_num : (0:ℝ) < 1/2) (t:=t) (by linarith) (by rw [min_eq_left ht]; norm_num)) hp.le]
 
-open Classical in
-def peak (F : Finset (Sym2 V)) (x : V → ℝ) :=
-  (insert (0 : ℝ) (F.image (pe x))).max' (insert_nonempty _ _)
+lemma line_nn {p x P : ℝ} (hp : 0 < p) (hx : 0 < x) (le : p ≤ P) : 0 ≤ line p x P := by
+  have a := line_est hp hx (hp.trans_le le) (t:=0) (by norm_num)
+  have b := log_nonpos (div_pos hp (hp.trans_le le)).le ((div_le_one (hp.trans_le le)).mpr le)
+  unfold line at *
+  linarith only [a,hp,mul_nonpos_of_nonneg_of_nonpos hp.le b]
 
-omit [DecidableEq V] in
-lemma peak_spec (F : Finset (Sym2 V)) (x : V → ℝ) :
-    0 ≤ peak F x ∧ ∀ e ∈ F, pe x e ≤ peak F x := by
-  classical
-  exact ⟨le_max' _ _ (mem_insert_self _ _),fun e he =>
-    le_max' _ _ (mem_insert_of_mem (mem_image_of_mem (pe x) he))⟩
+variable {V : Type} {p q x : V → ℝ} {S C : Finset V}
+def term (C : Finset V) (p x : V → ℝ) := ∑ i ∈ C, line (p i) (x i) (∑ j ∈ C, p j)
 
-omit [DecidableEq V] in
-lemma peak_le {x : V → ℝ} {r : ℝ} (hr : 0 ≤ r) (h : ∀ e ∈ F, pe x e ≤ r) :
-    peak F x ≤ r := by
-  classical
-  apply max'_le
-  intro z hz
-  rcases mem_insert.mp hz with rfl|hz
-  · exact hr
-  obtain ⟨e,he,rfl⟩ := mem_image.mp hz
-  exact h e he
+lemma term_nn (C : Finset V) (hp : Pos p) (hx : Pos x) : 0 ≤ term C p x :=
+  sum_nonneg fun i hi => line_nn (hp i) (hx i) (hp.le_total hi)
 
-omit [DecidableEq V] in
-lemma peak_shift {x y : V → ℝ} {r : ℝ} (hr : 0 ≤ r)
-    (h : ∀ i ∈ C, y i ≤ x i + r) :
-    peak (internal F C) y ≤ peak (internal F C) x + 2*r := by
-  refine peak_le (add_nonneg (peak_spec _ _).1 (by positivity)) fun e => ?_
-  induction e using Sym2.inductionOn with
-  | _ i j =>
-    intro he
-    have k := (mem_internal.mp he).2
-    have b := (peak_spec _ x).2 _ he
-    rw [pe_mk] at b ⊢
-    linarith [h i (k i (by simp)),h j (k j (by simp))]
+lemma term_est (s : S ⊆ C) (hp : Pos p) (hx : Pos x) {t : ℝ} (ht : 0 ≤ t) :
+    t*((∑ i ∈ S, p i)-(∑ i ∈ S, x i)) - 1/2*t^2*(∑ i ∈ S, p i) ≤ term C p x - term C p p := by
+  simp only [term,← sum_sub_distrib,mul_sum]
+  refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg s ?_)
+  · exact sum_le_sum (fun i hi => line_est (hp i) (hx i) (hp.total ⟨_,s hi⟩) ht)
+  intro i hi _
+  simpa using line_est (hp i) (hx i) (hp.total ⟨_,hi⟩) (t:=0) (by norm_num)
 
-/-- The rows are fixed throughout play, even across a split. -/
-structure Rows (V : Type) (d : ℕ) where
-  U : ℕ → V → Finset V
-  size : ∀ i, 1 ≤ i → ∀ v, (U i v).card ≤ D d i
-  floorG : ∀ i, 1 ≤ i → 1 ≤ G d i
-  pos : 0 < eps d
-  small : eps d ≤ 1
+lemma term_min (C : Finset V) (hp : Pos p) (hx : Pos x) : term C p p ≤ term C p x :=
+  by simpa using term_est (S:=C) Subset.rfl hp hx (t:=0) (by norm_num)
 
-abbrev Ratios (V : Type) := ℕ → V → ℝ
-def Valid (d : ℕ) (s : Ratios V) := ∀ i, 1 ≤ i → ∀ v, G d i ≤ s i v
+lemma term_upper (C : Finset V) (hp : Pos p) :
+    term C p p ≤ (1+log C.card)*(∑ j ∈ C, p j) := by
+  rcases C.eq_empty_or_nonempty with rfl|ne
+  · simp [term]
+  let P := ∑ i ∈ C, p i
+  have hP : 0 < P := hp.total ne
+  have hn : (0:ℝ) < C.card := by exact_mod_cast ne.card_pos
+  have one (i : V) (_hi : i ∈ C) :
+      line (p i) (p i) P ≤ P / C.card + log C.card * p i := by
+    have h := hp i
+    have a := log_le_sub_one_of_pos (show 0 < (P / C.card) / p i by positivity)
+    rw [log_div (by positivity) h.ne',log_div hP.ne' hn.ne'] at a
+    have b := mul_le_mul_of_nonneg_left a h.le
+    rw [mul_sub _ _ 1,mul_div_cancel₀ _ h.ne'] at b
+    rw [line,log_div h.ne' hP.ne']
+    linarith
+  apply (sum_le_sum one).trans
+  rw [sum_add_distrib,sum_const,nsmul_eq_mul,mul_div_cancel₀ _ hn.ne',← mul_sum]
+  unfold P
+  rw [add_mul,one_mul]
 
-omit [DecidableEq V] in
-lemma Valid.pos {s : Ratios V} (hs : Valid d s) {i : ℕ} (hi : 1 ≤ i) (v : V) :
-    0 < s i v := (Real.exp_pos _).trans_le (hs i hi v)
+lemma term_sub (hp : Pos p) (hx : Pos x) (s : S ⊆ C) : term S p x ≤ term C p x := by
+  unfold term
+  apply le_trans _ (sum_le_sum_of_subset_of_nonneg s (fun i hi _ => line_nn (hp i) (hx i)
+    (hp.le_total hi)))
+  apply sum_le_sum
+  intro i hi
+  apply sub_le_sub_left
+  exact mul_le_mul_of_nonneg_left (log_le_log (div_pos (hx i) (hp.total ⟨_,s hi⟩))
+    (div_le_div_of_nonneg_left (hx i).le (hp.total ⟨_,hi⟩) (hp.sum_mono s))) (hp i).le
 
-lemma Lnn (d i : ℕ) : 0 ≤ L d i := by unfold L G; positivity
+lemma line_scale {p x P c : ℝ} (h : 0 < c) :
+    line (c*p) (c*x) (c*P) = c * line p x P := by
+  rw [line,line,mul_div_mul_left _ _ h.ne']; ring
 
-namespace Rows
-variable (U : Rows V d) {s : Ratios V} {x y : V → ℝ} {m : ℕ}
+lemma term_scale (C : Finset V) (p x : V → ℝ) {c : ℝ} (h : 0 < c) :
+    term C (c • p) (c • x) = c * term C p x := by
+  simp only [term,Pi.smul_apply,smul_eq_mul,← mul_sum,line_scale h]
 
-def mass (C : Finset V) (x : V → ℝ) (i : ℕ) (v : V) :=
-  ∑ j ∈ C ∩ U.U i v, x j
+lemma term_add (C : Finset V) (p q x : V → ℝ) (hp : Pos p) (hq : Pos q) :
+    term C p ((∑ j ∈ C, p j) • x) + term C q ((∑ j ∈ C, q j) • x) =
+      term C (p+q) ((∑ j ∈ C, (p+q) j) • x) := by
+  rcases C.eq_empty_or_nonempty with rfl|ne
+  · simp [term]
+  simp only [term,line,Pi.smul_apply,smul_eq_mul,mul_div_cancel_left₀ _ (hp.total ne).ne',
+    mul_div_cancel_left₀ _ (hq.total ne).ne',mul_div_cancel_left₀ _ ((hp.plus hq).total ne).ne']
+  rw [← sum_add_distrib]
+  apply sum_congr rfl
+  intro i _
+  simp only [Pi.add_apply,sum_add_distrib]
+  ring
 
-def step (C : Finset V) (s : Ratios V) (i : ℕ) (x : V → ℝ) (v : V) :=
-  U.mass C x i v / s i v
-
-/-- Propagate the supplied level m+1 values back to level one. -/
-def forecast (C : Finset V) (s : Ratios V) : ℕ → (V → ℝ) → (V → ℝ)
-  | 0, x => x
-  | m+1, x => forecast C s m (U.step C s (m+1) x)
-
-lemma mass_mono (h : ∀ i ∈ C, x i ≤ y i) (i : ℕ) (v : V) :
-    U.mass C x i v ≤ U.mass C y i v :=
-  sum_le_sum fun _ hj => h _ (mem_inter.mp hj).1
-
-lemma mass_nn (h : ∀ i ∈ C, 0 ≤ x i) (i : ℕ) (v : V) : 0 ≤ U.mass C x i v :=
-  sum_nonneg fun _ hj => h _ (mem_inter.mp hj).1
-
-lemma row_shift (hs : Valid d s) {r : ℝ} (hr : 0 ≤ r) (h : ∀ j ∈ C, y j ≤ x j + r)
-    {i : ℕ} (hi : 1 ≤ i) (v : V) :
-    U.step C s i y v ≤ U.step C s i x v + D d i * r := by
-  have le : U.mass C y i v - U.mass C x i v ≤ D d i * r := by
-    unfold mass
-    rw [← sum_sub_distrib]
-    calc
-      _ ≤ ∑ _j ∈ C ∩ U.U i v, r :=
-        sum_le_sum fun j hj => sub_le_iff_le_add'.mpr (h j (mem_inter.mp hj).1)
-      _ ≤ _ := by
-        rw [sum_const,nsmul_eq_mul]
-        exact mul_le_mul_of_nonneg_right (by exact_mod_cast
-          (card_le_card inter_subset_right).trans (U.size i hi v)) hr
-  rw [← sub_le_iff_le_add',step,step,← sub_div,div_le_iff₀ (hs.pos hi v)]
-  exact le.trans (le_mul_of_one_le_right (by positivity) ((U.floorG i hi).trans (hs i hi v)))
-
-lemma uniform (hs : Valid d s) {r : ℝ} (hr : 0 ≤ r) (h : ∀ j ∈ C, y j ≤ x j + r)
-    (m : ℕ) (v : V) (hv : v ∈ C) :
-    U.forecast C s m y v ≤ U.forecast C s m x v + (∏ i ∈ Icc 1 m, (D d i : ℝ))*r := by
-  induction m generalizing x y r with
-  | zero => simpa [forecast] using h v hv
-  | succ m ih =>
-    rw [forecast,forecast,prod_Icc_succ_top (by omega),mul_assoc]
-    exact ih (by positivity) (fun j _ => U.row_shift hs hr h (by omega) j)
-
-def change (C : Finset V) (x y : V → ℝ) := ∑ j ∈ C, max 0 (y j - x j)
-
-/-- A single-column bound on the first step, followed by row bounds.
-    Allows several simultaneous changes and takes only their positive parts. -/
-lemma influence (hs : Valid d s) (m : ℕ) (x y : V → ℝ) (v : V) (hv : v ∈ C) :
-    U.forecast C s m y v ≤ U.forecast C s m x v + L d (m+1)*change C x y := by
-  have nn : 0 ≤ change C x y := sum_nonneg fun _ _ => le_max_left _ _
-  cases m with
-  | zero =>
-    have le : y v - x v ≤ change C x y :=
-      (le_max_right _ _).trans (single_le_sum (f:=fun j => max 0 (y j - x j))
-        (fun _ _ => le_max_left _ _) hv)
-    simpa [forecast,L,G,g,h,r] using sub_le_iff_le_add'.mp le
-  | succ m =>
-    rw [forecast,forecast,L,show m+1+1-2=m by omega,Nat.add_sub_cancel,div_mul_eq_mul_div, mul_div_assoc]
-    apply U.uniform hs (div_nonneg nn (Real.exp_pos _).le) _ _ _ hv
-    intro j _
-    rw [← sub_le_iff_le_add',step,step,← sub_div]
-    apply le_trans _ (div_le_div_of_nonneg_left nn (Real.exp_pos _) (hs _ (by omega) j))
-    apply div_le_div_of_nonneg_right _ (hs.pos (by omega) j).le
-    unfold mass change
-    rw [← sum_sub_distrib]
-    exact (sum_le_sum fun k _ => le_max_right (0:ℝ) (y k-x k)).trans
-      (sum_le_sum_of_subset_of_nonneg inter_subset_left fun _ _ _ => le_max_left _ _)
-
-def top (F : Finset (Sym2 V)) (C : Finset V) (s : Ratios V) (m : ℕ) (x : V → ℝ) :=
-  peak (internal F C) (U.forecast C s m x)
-
-lemma top_shift (hs : Valid d s) (m : ℕ) (x y : V → ℝ) :
-    U.top F C s m y ≤ U.top F C s m x + ∑ j ∈ C, 2*L d (m+1)*max 0 (y j - x j) := by
-  rw [← mul_sum,mul_assoc]
-  apply peak_shift _ (U.influence hs m x y)
-  exact mul_nonneg (Lnn _ _) (sum_nonneg fun _ _ => le_max_left _ _)
-
-end Rows
 end
-end Half
+end Half.Root

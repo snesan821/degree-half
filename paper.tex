@@ -1,871 +1,778 @@
 \documentclass[11pt]{article}
-\usepackage[letterpaper,hmargin=1in,vmargin=0.88in]{geometry}
+\usepackage[letterpaper,hmargin=0.97in,vmargin=0.74in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,microtype}
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
 \setlength{\emergencystretch}{1em}
 \raggedbottom
-\title{The Maker--Breaker degree game has value\\
-$d/2+o(d)$ on every $d$-regular graph}
+\AtBeginDocument{\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}%
+ \setlength{\abovedisplayshortskip}{2pt plus 2pt}\setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\P}{\mathbb P}
+\title{\vspace{-2.2em}A $d/2+O(\sqrt{d\log d})$ upper bound for the Maker--Breaker\\
+degree game on finite simple $d$-regular graphs}
 \author{Sri Nesan}
-\date{26 December 2026}
-\hypersetup{pdfauthor={Sri Nesan},pdftitle={The Maker-Breaker degree game has value d/2 + o(d) on every d-regular graph}}
+\date{Version 2, 27 December 2026}
+\hypersetup{pdfauthor={Sri Nesan},pdftitle={A d/2 + O(sqrt(d log d)) upper bound for the Maker-Breaker degree game on finite simple d-regular graphs}}
 \begin{document}
 \maketitle
-\vspace{-1.5em}
+\vspace{-1.8em}
 \begin{abstract}
-Maker and Breaker take turns claiming edges of a finite simple graph, Maker first.
-If the maximum degree is at most $d\ge2$, Breaker can keep Maker's lead
-at every vertex at most $2800d^{3/4}\log d$ after every round.
-On $d$-regular graphs the value of Maker's maximum degree is therefore
-$d/2+o(d)$, uniformly in the number of vertices. More generally,
-Breaker can claim $d/2-o(d)$ edges at every vertex of every graph of
-minimum degree $d$.
-This answers the last question of Beck's Open Problem 16.1.
-Breaker maintains one linear inequality for every positive weighting of
-the vertices, and we show that a single reply preserves all of them.
+Maker and Breaker take turns claiming edges of a nonempty finite simple $d$-regular graph, Maker first. The value $M$ is the largest final maximum degree that Maker can force. For every $d\ge2$ we prove
+\[
+ d/2+\tfrac15\sqrt d<M\le d/2+7.75\sqrt{d\log d},
+\]
+independently of the number of vertices. The bounds on $M-d/2$ differ by a factor of order $\sqrt{\log d}$. For $d\ge2$ this settles the finite simple graph case of a folklore conjecture recorded by Gy\H orffy. For Breaker we bound Maker's lead after every round, also on finite hypergraphs of bounded rank and maximum degree at most $d$. Maker's lower bound on the lead triples Beck's constant and requires only an average degree lower bound. The upper bound also holds on infinite $d$-regular graphs, and Breaker gets at least $d/2-7.75\sqrt{d\log d}$ edges at every vertex if play goes on until no edge is free. If it stops after one round for each natural number, he gets this on countable graphs with $8$ in place of $7.75$. On affine planes, where the rank is about $d$, the logarithm is needed, by an argument of Beck. On graphs this is open. Lean checks the main results.
 \end{abstract}
 
-\section{The degree game}
+\section{The game and the results}
 
-Each player takes one previously unclaimed edge per move until none remain.
-A round consists of a move by Maker and the reply by Breaker if an edge
-remains. Write $m_v$ and $b_v$ for the degrees claimed so far at $v$ by
-Maker and Breaker respectively. Their difference is Maker's lead.
-All logarithms are natural.
+The board has a finite vertex set and a finite set of edge labels. Each label represents a set of vertices, possibly empty. Distinct labels may represent the same set. We call the labels edges, count them separately and write $e\subseteq C$ for containment of the represented set. Rank at most $r$ means that every edge has at most $r$ vertices. On a simple graph the edges are distinct unordered pairs of different vertices.
 
-\begin{theorem}\label{thm}
-For every integer $d\ge2$ and every finite simple graph of maximum degree
-at most $d$, with Maker moving first, Breaker has a strategy such that
-against every play of Maker, after every round, including a final unpaired
-move by Maker, simultaneously at every vertex $v$,
+Each player takes one unclaimed edge per move until none
+remains, Maker first. A round consists of a move by Maker and the reply by Breaker, if an edge remains. An empty edge costs a turn. With no edges the initial position is final. A nonempty graph here has at least one vertex. Write $m_v$ and
+$b_v$ for the numbers of edges at $v$ claimed so far by Maker and Breaker. Their difference $m_v-b_v$ is Maker's lead at $v$.
+All logarithms are natural, and $r$ and $d$ are integers.
+
+\begin{theorem}[graphs]\label{graphs}
+Let $d\ge1$.
+
+\textup{(a)} On every finite simple graph of maximum degree at most $d$ Breaker has a strategy such that against every play of
+Maker, initially and after every round, including a last move of Maker without a reply, simultaneously at every vertex $v$,
 \[
-                   m_v-b_v\le 2800d^{3/4}\log d .
+  m_v-b_v\ \le\ w(d)=\min\Bigl\{d,\ 10.75\sqrt{d\log(d+1)}+73.5\log(d+1)\Bigr\}.
+\]
+For $d\ge2$ the number $w(d)$ is at most $15.5\sqrt{d\log d}$.
+
+\textup{(b)} On a nonempty finite simple $d$-regular graph let $M$ be the largest final maximum degree Maker can force, and $B$ the largest final minimum degree Breaker can guarantee. The vertex witnessing Maker's degree may depend on the play. Then
+\[
+  M+B=d\qquad\text{and}\qquad \tfrac25\sqrt d\ <\ 2M-d\ \le\ w(d).
 \]
 \end{theorem}
 
-\begin{corollary}\label{regular}
-For every integer $d\ge2$ and every nonempty finite simple $d$-regular
-graph $G$, the largest final maximum degree $D(G)$ that Maker can force
-when moving first satisfies
+\begin{theorem}[hypergraphs]\label{boards}
+\textup{(a)} Let $r\ge2$ and $d\ge1$. On every finite hypergraph of rank at most $r$ and maximum degree at most $d$ Breaker can keep Maker's
+lead at every vertex initially and after every round, in the sense of Theorem~\textup{\ref{graphs}(a)}, at most
 \[
-             d/2\le D(G)\le d/2+1400d^{3/4}\log d .
+  \min\bigl\{d,\ 22.05\sqrt{d\Lambda}+285.25\,\Lambda\bigr\},\qquad \Lambda=\log((r-1)d+1).
 \]
-In particular $D(G)/d$ tends to $1/2$ uniformly over these graphs.
-Moreover, on every finite simple graph of minimum degree at least $d$, with
-Maker moving first, Breaker can claim at least $d/2-1400d^{3/4}\log d$ edges
-at every vertex.
+For $d\ge2$ this is at most $31.2\sqrt{d\log((r-1)d)}$.
+
+\textup{(b)} For every $d\ge1$ there is a finite hypergraph with $d$ edges at every vertex and $2^{d-1}$ vertices in every edge on which Maker
+can take all $d$ edges at some vertex.
+\end{theorem}
+
+Part (b) shows that no bound below $d$ in terms of $d$ alone holds for all ranks. As $d\to\infty$ with $r=2^{d-1}$ the root
+$\sqrt{d\Lambda}$ is of order $d$, so there the bound in (a) has the right order. The logarithm is needed already for $r=d$, by a theorem of Beck (Section~\ref{open}).
+
+\begin{theorem}[Maker]\label{maker}
+Let $d\ge1$. On every nonempty finite simple graph of average degree at least $d$ Maker can force that at the end of the game her lead at some vertex is at least
+$\bigl\lfloor\frac25\sqrt d\,\bigr\rfloor+1$.
+\end{theorem}
+
+\begin{corollary}\label{minimum}
+Let $d\ge2$. On every finite simple graph of minimum degree at least $d$ Breaker can claim at least
+$d/2-7.75\sqrt{d\log d}$ edges at every vertex. On every finite hypergraph of rank at most $r$, where $r\ge2$, and
+minimum degree at least $d$ he can claim at least $d/2-15.6\sqrt{d\log((r-1)d)}$ edges at every vertex. If the minimum degree is exactly
+$d$, he cannot guarantee more than $d/2$ at all vertices.
 \end{corollary}
-\begin{proof}
-Maker takes at least half the edges, so her average degree is at least
-$d/2$. At exhaustion $2m_v=d+(m_v-b_v)$. Apply Theorem~\ref{thm} and
-use $(\log d)/d^{1/4}\to0$.
 
-For the last statement replace each vertex $v$ by one or more new
-vertices. Give
-$d$ of the edges at $v$ to the first of them and distribute the remaining
-edges at $v$ among the others, at most $d$ to each. The edges of the two
-graphs correspond, so a play on one is a play on the other. The new graph
-has maximum degree $d$. It is simple, since two of its edges with the same
-ends would come from two edges of the old graph with the same ends. By
-Theorem~\ref{thm} Breaker claims at least $d/2-1400d^{3/4}\log d$ of the $d$
-edges at the first copy of $v$.
+For nonempty graphs write $\delta_B(G)$ for Breaker's largest guaranteed final minimum degree, the number $B$ in Theorem~\ref{graphs}(b). Gy\H orffy \cite[Conjecture 5, p.~5]{special} records as folklore the bound $\delta_B(G)\ge d/2-c\sqrt{d\log d}$ for any $d$-regular graph and some positive constant $c$. The paper defines the game on simple graphs and also discusses infinite graphs \cite[pp.~3, 6]{special}. It does not say when a game on an infinite graph ends. Section~\ref{infinite} proves the bound for $d\ge2$ on all infinite $d$-regular graphs if no edge stays free, and on countable ones, with $c=8$, if play stops after one round for each natural number. The rest of the paper treats only finite graphs. For every nonempty finite simple $d$-regular graph with $d\ge2$, Theorem~\ref{graphs} gives the uniform constant $c=7.75$ and the two bounds
+\begin{equation}\label{both}
+   \frac d2-7.75\sqrt{d\log d}\ \le\ \delta_B(G)\ <\ \frac d2-\frac15\sqrt d .
+\end{equation}
+For $d=1$ the proposed lower bound on $B$ is $1/2$, yet a single edge gives $M=1$ and $B=0$.
+
+\begin{proof}[Proof of Corollary~\ref{minimum} and of Theorems~\ref{graphs}\textup{(b)} and~\ref{boards}\textup{(b)}, given the other claims]
+If the minimum degree is at least $d$, mark $d$ edges at each vertex. If an edge contains a vertex $v$ that has not
+marked it, replace $v$ in this edge by a new vertex that lies in no other edge. The moves are the same, the rank does not grow, a simple graph stays simple, and now every degree is at most $d$. At the end the marked edges at an old vertex $v$ have $m_v+b_v=d$, so $b_v=(d-(m_v-b_v))/2$. Theorems~\ref{graphs}(a) and~\ref{boards}(a) give the claimed scores on marked edges alone. Restoring the other incidences can only increase them. If $v$ has degree $d$, let Maker take a free edge at $v$ as long as there is one. Then each edge at $v$ that Breaker
+takes follows one that Maker took there, and $b_v\le d/2$ at the end.
+
+On a nonempty $d$-regular graph both guarantees exist, since zero is attainable and both are bounded by $d$. At the end $m_v+b_v=d$. Maker cannot force degree $M+1$. The game is finite, so Breaker can prevent it. He then has at least
+$d-M$ edges at every vertex. He cannot guarantee more, since Maker can force degree $M$ somewhere. So $B=d-M$. The bounds for the lead
+$2M-d$ are those of Theorems~\ref{graphs}(a) and~\ref{maker}.
+
+For Theorem~\ref{boards}(b) the vertices are the $0$--$1$ strings of length $d$. For each position $i$ and each $c\in\{0,1\}$ there is one edge, which consists of all strings
+with entry $c$ at position $i$. Call the two edges of a position mates. Whenever Breaker has just taken an edge whose mate is free, Maker takes this mate. Otherwise
+she takes any free edge. So Breaker never gets both edges of a position. At the end choose at each position an entry whose edge Breaker does
+not own. All $d$ edges at this string belong to Maker.
 \end{proof}
 
-Beck \cite[pp.~231, 234]{beck} describes Sz\'ekely's work on the complete
-graph and his question about the excess Maker can force on every regular
-graph. Beck's Theorem 16.3 gives an excess of at least $\sqrt d/15$.
-In the other direction Beck credits Szab\'o with the pairing bound $3d/4$
-when $4$ divides $d$ and asks whether one can replace $3/4$ by a smaller
-constant, then asks \lq\lq Is it possible to get $c=1/2+o(1)$?\rq\rq{}
-\cite[Open Problem 16.1, p.~244]{beck}.
+\paragraph{When the bounds say something.} The lead never exceeds $d$. The bound of Theorem~\ref{graphs}(a) is smaller than $d$ from
+$d=1{,}800$ on. On nonempty simple regular graphs it gives $M<3d/4$ from $d=6{,}364$ on and $M<2d/3$ from $d=13{,}798$ on. These are the main terms of the earlier upper bounds below. For hypergraphs the bound of Theorem~\ref{boards}(a) is
+smaller than $d$ from $d=8{,}843$ on if $r=2$, including graphs with multiple edges, from $9{,}597$ on if $r=3$ and from
+$11{,}212$ on if $r=10$. On a nonempty simple $10{,}000$-regular graph the largest lead that Maker can force lies between $42$ and $3{,}938$, since at the end the lead has the parity of $d$. For fixed $a>0$, $\log(1+ad)/d$ decreases with $d$, so a comparison of the displayed bounds with a fixed fraction of $d$ persists thereafter.
 
-Gy\H orffy \cite[Theorem 1, p.~2]{special} gives Breaker
-$\lfloor d/3\rfloor$ at every vertex of the hypercube. In the
-Chooser--Picker game, where Picker offers pairs, Picker secures
-$\lfloor d/3\rfloor$ on every $d$-regular graph \cite[Theorem 2, p.~2]{picker}.
+\paragraph{Earlier work.} Beck \cite[pp.~231--234]{beck} describes the history. On the complete graph $K_n$, Sz\'ekely proved in 1981 that Breaker can keep the excess of Maker's degree over
+$n/2$ to $O(\sqrt{n\log n})$, and Beck later showed that Maker can force an excess of $\Omega(\sqrt n)$. Sz\'ekely also asked
+about the excess on an arbitrary finite regular graph. Beck's Theorem 16.3 \cite[p.~234]{beck} answers this. There Maker forces degree at least $d/2+\sqrt d/15$, that is, a lead of at least
+$2\sqrt d/15$. Theorem~\ref{maker} has the same order. It improves the lead constant $2/15$ to $2/5$ and needs only an average degree lower bound. For hypergraphs Beck's Theorem 16.4 \cite[p.~241]{beck} gives a lead of order $\sqrt{d\log d}$ on projective planes. In
+the other direction Beck credits Szab\'o with the pairing bound $M\le3d/4$ when $4$ divides $d$, asks for a smaller constant, and then asks
+\lq\lq Is it possible to get $c=1/2+o(1)$?\rq\rq{} \cite[Open Problem 16.1, p.~244]{beck}.
 
-For graphs on $n$ vertices with minimum degree $d$ a theorem of Alon, Krivelevich, Spencer and
-Szab\'o \cite[Theorem 1]{akss} gives Breaker $d/2-O(\sqrt{d\log n})$ at
-every vertex (see \cite[p.~1]{ccy}), which settles the leading term when
-$\log n=o(d)$. The difficulty is to remove $n$.
+A theorem of Alon, Krivelevich, Spencer and Szab\'o on discrepancy games \cite[Theorem 1 and Section 3, item 2]{akss}, applied to $d$ marked edges at each
+of the $n$ vertices, gives Breaker $d/2-O(\sqrt{d\log(2n)})$ at every vertex (see \cite[p.~1]{ccy} for graphs). Their theorem starts the balancing player on an even board. Its discrepancy bound on each marked set is $\sqrt{2d\log(2n)}$. Section~3 allows up to two extra units of discrepancy for parity and move order. Breaker's degree loss is half the discrepancy bound. The difficulty is to
+remove $n$. Gy\H orffy \cite[Theorem 1, p.~2]{special} gives Breaker at least $\lfloor d/3\rfloor$ on the $d$-cube, and in the
+Chooser--Picker game Picker secures at least $\lfloor d/3\rfloor$ on every $d$-regular graph \cite[Theorem 2, p.~2]{picker}.
+Chen, Chen and Yang \cite[Theorem 1.1, p.~2]{ccy} proved that Breaker gets at least $d/(r+1)-\sqrt{d\log d}$ at every vertex of a finite hypergraph of fixed rank $r\ge2$ for minimum degree $d\ge d_0(r)$. For graphs this is $d/3-\sqrt{d\log d}$, and it answered the first part of Beck's problem for large $d$. On p.~7 they ask for the asymptotic value and point to the gap on
+regular graphs. Version 1 of this paper answered Beck's last question for finite regular graphs, which is also recorded as a folklore conjecture in
+\cite[Conjecture 6, p.~4]{picker}. For fixed rank and minimum degree exactly $d$ on a nonempty board, Corollary~\ref{minimum} gives Breaker's optimal minimum degree as $d/2+o(d)$.
 
-Chen, Chen and Yang
-\cite[Corollary 1.2, p.~2]{ccy} answered the first part of Beck's problem.
-For graphs of minimum degree $d$ above their threshold they guarantee
-Breaker at least $d/3-\sqrt{d\log d}$ at each vertex. We are not aware of
-an earlier answer to the last question, also recorded as a folklore
-conjecture in \cite[Conjecture 6, p.~4]{picker}.
+Gy\H orffy motivates Conjecture~5 by applying the Lov\'asz local lemma to a static two-colouring \cite[p.~5]{special}. Chen, Chen and Yang maintain a changing risk vector in the strict Shearer region \cite[pp.~2--4, 6]{ccy}. We use the same polynomials but allow equality in the constraints, minimizing a cost linear in the prices. Equation~\eqref{simplex} is the clique expansion in the proof of their Lemma~2.2. We justify the boundary case separately in Lemma~\ref{tilt}. As in Beck's proof \cite[p.~235]{beck}, Maker chooses an edge of largest weight. Here a random walk supplies the weights.
 
-The numerical bound here gives no improvement over $m_v\le d$ up to
-$\log d=47$ and improves it by $\log d=48$. On regular graphs it improves $3d/4$ only for $\log d$ above about $50.2$ and $2d/3$ only above about $51.9$.
-Even asymptotically the error is far from the conjectured $O(\sqrt{d\log d})$ in
-\cite[Conjecture 5, p.~5]{special}. The theorem is one-sided.
+\paragraph{What changed since version 1.} It had the lead bound $2800\,d^{3/4}\log d$ on graphs. The new bound is smaller for every $d\ge2$ and has the conjectured order. Theorems~\ref{boards}
+and~\ref{maker} and Section~\ref{infinite} are new, and Theorem~\ref{plane} makes a theorem of Beck explicit. Breaker still keeps an inequality for each positive weighting of the vertices, uses parts that expand and finds one reply for all weightings. The electrical estimate, the chains of forecasts and the voltage bound are gone. Averages over growing balls
+replace them, and the parts may now overlap.
 
-\subsection*{How the reply is found}
+\section{How Breaker finds the reply}
 
-Let $F$ be the free edges and $x_v=m_v-b_v$. Give each vertex a strictly
-positive price $p_v$ and call the vector $p$ a test. Write $p(S)=\sum_{v\in S}p_v$, $|p|=p(V)$ and
-$p(uv)=p_u+p_v$. We will reserve an amount $V_F(p)$ for future moves
-and keep
-\begin{equation}\label{inv}
-                 p\cdot x+V_F(p)\le W|p|
-                 \qquad\text{for every }p>0 .
-\end{equation}
-Here $W$ is the bound of Theorem~\ref{thm}. The reserve is nonnegative
-and cannot increase when free edges disappear. Thus $p\cdot x\le W|p|$.
-Taking one price equal to one and all others tending to zero gives the
-claim at that vertex.
-
-After an attack on $e$, a test $p$ may need a payment to restore
-\eqref{inv}. We measure this need in units of $p(e)$. A reply on $f$
-pays at least $p(f)$ in the original units. We choose a test within
-a small tolerance of the largest normalized need. The main point is that its reply
-also works for every other test.
-
-Part of the reserve is a minimum over partitions. Each crossing edge
-pays the cheaper of its two prices when it disappears. Inside a part
-we pay just once for the largest forecast price of a free edge. If
-the attack removes the only expensive edge, the maximum falls and
-covers much of the attack. Otherwise there is an expensive reply
-in the same part.
-
-The forecasts must approximate prices, yet the reserve must be concave
-in the prices. We buy ratios of ball masses to individual prices and
-use them backwards, starting from a list of fractions of the part mass.
-With the ratios and fractions fixed, even the maximum is linear in that
-mass. A split can reuse the early ratios. A cheap cut would then save more
-on the size of the part than it costs to make the split. Thus every minimizing part
-expands, which also makes its forecasts accurate.
-
-Finally take two tests that need help and add their prices. How close each test
-was to equality in \eqref{inv} limits the gain from adding the prices. An entropy term turns this
-fact into a small energy for the fraction belonging to the first test.
-An electrical term makes the two tests agree at the attacked ends, even
-across a cut. Within the chosen part a large change of this fraction
-would force its squared deviation from a median to grow through successive
-balls faster than the global cut bound permits. The last radius pays
-for that entire comparison, however many radii the graph requires.
-This transfers the price of the chosen reply to every competing test.
-
-\section{Scales and their cost}
-
-Write $\ell=\log d$, $t=d^{1/4}$ and set
+Sections 2 to 7 prove Theorems~\ref{graphs}(a) and~\ref{boards}(a). Let $V$ be the vertex set (if it is empty the lead bounds are vacuous), $X$ the set of all edges and $F$ the set of free edges. Give each vertex a strictly positive price
+$p_v$ and call the vector $p$ a \emph{test}. Write $p(S)=\sum_{v\in S}p_v$ for a set $S$ of vertices, so an edge $e$ has the price $p(e)$. Breaker keeps one inequality for every test. It has the form
 \[
-   \epsilon=40\ell/t,\qquad K=t^3,\qquad W=70\epsilon d .
+   \text{(discounted lead at the prices $p$)}\ +\ \text{(reserve for the free edges)}\ \le\ \text{const}\cdot p(V).
 \]
-For $\log 2\le\ell\le47$, $W/d=2800\ell e^{-\ell/4}\ge1$.
-Indeed this function increases up to $4$ and decreases thereafter,
-and both endpoints give more than one. At $48$ it is less than one.
-For these comparisons use $126000<e^{47/4}<127000$ and
-$e^{12}>160000$, obtained for example by raising
-$2.71828<e<2.71829$ to integer powers (raise the first comparison to
-the fourth power). The bounds on $e$ follow by summing through $1/10!$
-and bounding the remaining tail by $2/11!$.
+The reserve is nonnegative and does not increase when free edges disappear. If one price is one and all others tend to zero, the inequality
+bounds the lead at that vertex. After an attack on $e$ a test $p$ may need a payment to restore its inequality, and a reply $f$ pays $p(f)$. For an empty edge the need is nonpositive. Otherwise we measure the
+need in units of $p(e)$, choose a test $p$ whose need is almost the largest, and find a reply that pays for it. The main point is that
+the same reply pays for every other test $q$.
 
-The theorem also gives a lead at most
-$70d^{3/4}\ell^2$ for every $d\ge2$. For $\ell\ge40$ this follows
-from $2800\ell\le70\ell^2$. On $[\log 2,40]$ the function
-$70\ell^2 e^{-\ell/4}$ has its minimum at an endpoint by differentiation,
-and both values exceed one.
+Part of the reserve is a minimum over covers. For hypergraphs each free edge must lie in a part, a set of vertices with a chosen depth. On simple graphs Breaker may instead pay the smaller endpoint price for an uncovered edge. Inside a part
+we pay once for the largest forecast price of a free edge. A separate charge penalizes inaccurate forecasts. If the attack removes the only expensive
+edge, this maximum falls and covers most of the attack. Otherwise Breaker takes another expensive edge in the same part.
 
-Henceforth $\ell\ge47$, so $t>10^5$ and $0<\epsilon<1/64$ by the same
-monotonicity. We can assume the vertex set is nonempty. For $i\ge1$ put
+To compare with $q$ we add a small multiple of $q$ to $p$. Since $p$ has almost the largest need, adding the tests increases the reserve beyond the sum of the two reserves by little unless $q$ needs less. A logarithmic
+charge in the reserve turns a small gain into the statement that the ratio of $q$ to the sum, averaged over a set, hardly
+changes when the set grows. This ratio is known at the attacked edge, whose total price is one under both tests. So it is almost the same
+on the whole part, and on every edge of substantial price in it. This gives a lower bound on the price of the reply at $q$, up to the normalized price one.
+
+A comparison between two sets is cheap if the smaller one has large mass, and expensive if the larger one is wide, because then
+many vertices depend on each other. A sequence of balls balances both, if balls inside a part gain mass quickly. Suppose that a set $S$ in a part hardly
+grows when its neighbors are added, and let $U$ be the larger set. Then we could remove $S$ from its old part and add $U$ as a new cheap part. The boundary $U\setminus S$ then lies in both parts and is paid twice, but
+once for each vertex and not once for each edge that crosses it. So this costs little even if many edges share the same vertices, and the proof in Section~5 quantifies the growth forced by a cheaper depth.
+
+\section{A logarithmic charge}
+
+Let $\Gamma$ be a simple graph on $V$. We call it a dependency graph. For $z\in(0,\infty)^V$ and $S\subseteq V$ put
 \[
-\begin{aligned}
- r_1&=\lceil160\ell/\epsilon\rceil=\lceil4t\rceil,&
- r_{i+1}&=r_i^2,& D_i&=(d+1)^{r_i},& A_i&=\log D_i,\\
- h_i&=\epsilon/(2i^2),& g_i&=h_i r_i/4,& G_i&=\exp(g_i),&
- \eta_i&=\epsilon 2^{-i}.
-\end{aligned}
+ Q_S(z)=\sum_{\substack{I\subseteq S\\ I\text{ independent in }\Gamma}}\ \prod_{v\in I}(-z_v),
 \]
-Here $D_i$ bounds the number of vertices within distance $r_i$ of a
-vertex, by counting walks of that length with stays allowed. Define
+so $Q_\emptyset=1$. Let $\Gamma[v]$ be the set consisting of $v$ and its neighbors. Sorting by whether $I$ contains $v$ gives
+\begin{equation}\label{rec}
+ Q_S=Q_{S\setminus\{v\}}-z_v\,Q_{S\setminus\Gamma[v]}\qquad(v\in S).
+\end{equation}
+Call $z$ \emph{good} on $C\subseteq V$ if $Q_S(z)\ge0$ for all $S\subseteq C$. For a test $p$ put
 \[
- L_1=1,\qquad L_i=\frac{\prod_{j=1}^{i-2}D_j}{G_{i-1}}\quad(i\ge2),
- \qquad a_i=\frac{4L_i}{\epsilon},\qquad b_i=\frac{8L_i}{\eta_i}.
+ L(C,p)=\min\Bigl\{\sum_{v\in C}p_v\log\frac1{z_v}\ :\ z\text{ good on }C\Bigr\}.
 \]
-An empty product is one. All scale indices are integers. The $L_i$ will bound the influence of a change
-at a single vertex on an earlier forecast.
 
-\begin{lemma}\label{cost}
-For these parameters, for every $i\ge1$,
-\begin{equation}\label{growth}
-             r_i^{40}\le G_i\le D_i ,
-\end{equation}
-and
-\begin{equation}\label{price}
- a_i(2+A_i)\le\frac{\epsilon d\log 2}{8i^2 A_i},
- \qquad \sum_{j\ge1} b_j(1+A_j)\le\frac{\epsilon d}{4}.
-\end{equation}
+\begin{lemma}\label{region}
+The minimum exists. It is homogeneous and superadditive in $p$. If $n\ge1$ and every set $\Gamma[v]$ has at most $n$ elements, then
+$0\le L(C,p)\le p(C)\log(4n)$.
 \end{lemma}
 \begin{proof}
-Since $\ell\ge47$, $\log(d+1)\le\ell+1/d\le1.1\ell$ and
-$4t\le r_1\le4.1t$. Thus $A_1\le5t\ell$. Also $r_1\le t^2$,
-so $g_1\ge20\ell\ge40\log r_1$.
-The ratio $g_i/\log r_i$ increases at each step by the factor
-$r_i i^2/(2(i+1)^2)\ge r_i/8$. This proves the lower bound in
-\eqref{growth}, and $g_i\le r_i\le A_i$ gives the other.
-
-The first inequality in \eqref{price} is equivalent to
-\[
-          32 i^2 L_i A_i(2+A_i)\le d\epsilon^2\log 2 .
-\]
-For $i=1$ the left side is at most $960t^2\ell^2$ since
-$2+A_1\le6t\ell$. The right side is $1600t^2\ell^2\log 2$,
-and $\log 2>2/3$ by integrating the tangent to $1/x$ at $3/2$ on $[1,2]$.
-
-For $i\ge2$ put $r=r_{i-1}$. We claim $L_i\le r^{-20}$.
-For $i=2$ use $L_2=1/G_1$. For $i\ge3$, doubling or faster growth gives
-$\sum_{j=1}^{i-2} A_j\le2.2\sqrt r\,\ell$. On the other hand
-\[
- \frac{g_{i-1}}{\sqrt r}=\frac{\epsilon r_{i-2}}{8(i-1)^2}\ge5\ell .
-\]
-At $i=3$ this uses $\epsilon r_1\ge160\ell$, and the successive
-factor is $r_{i-2}(i-1)^2/i^2>1$. Hence $\log L_i\le-g_{i-1}/2$,
-as claimed. Since $i\le r$ and $A_i=r^2\log(d+1)\le r^3$
-(use $\ell=4\log t$), we obtain $32i^2 L_i A_i(2+A_i)\le64r^{-12}<1$,
-whereas $d\epsilon^2\log2>1$.
-
-Finally $b_i=2^{i+1}a_i$ and $A_i\ge r_i\ge4^i$ by induction.
-The bound just proved gives $b_i(1+A_i)\le2^{-i-2}\epsilon d$.
-Summing proves the lemma.
+The set $S=\{v\}$ shows $z_v\le1$ for a good $z$ and $v\in C$. So the cost is nonnegative, and on a bounded sublevel the $z_v$, $v\in C$, stay away from zero. The uniform vector constructed below (take $n=|V|$) gives a nonempty sublevel. Fix the coordinates outside $C$ at one. The sublevel is now compact, so the minimum exists. An
+infimum of linear functions of $p$ is homogeneous and superadditive. For the last bound let all $z_v=1/(4n)$. By induction on $|S|$ we have
+$Q_S\ge(1-\frac1{2n})Q_{S\setminus\{v\}}>0$ for $v\in S$. Indeed, removing the at most $n$ elements of
+$\Gamma[v]\setminus\{v\}$ from $S\setminus\{v\}$ one by one gives
+$Q_{S\setminus\{v\}}\ge(1-\frac1{2n})^nQ_{S\setminus\Gamma[v]}\ge\frac12Q_{S\setminus\Gamma[v]}$, and \eqref{rec} finishes the step.
 \end{proof}
 
-\section{A charge for the attacked edge}
+The next lemma is the only other property of the charge that we need. It bounds the regret of a $z$ that is optimal for another test $y$.
 
-For positive prices $p$ give each free edge $ij$ conductance
-$c_{ij}=\min(p_i,p_j)$. Write
-$\mathcal E_{F,p}(z)=\sum_{ij\in F}c_{ij}(z_i-z_j)^2$, counting edges
-once. For $e=uv\in F$ use the Dirichlet definition of effective
-resistance \cite[Exercise 9.9(a), pp.~126--127]{lp},
+\begin{lemma}\label{tilt}
+Let $A\subseteq B\subseteq C\subseteq S$ be sets of vertices, where $A$ is not empty and $B$ is a clique in $\Gamma$. Let $z$ attain the minimum
+$L(S,y)$ for a test $y$. Then for every test $p$
 \[
-          R_e^{-1}=\min_{z_u=1,\,z_v=0}\mathcal E_{F,p}(z).
+ \sum_{v\in C}p_v\log\frac1{z_v}-L(C,p)\ \ge\ t\Bigl(p(A)-\frac{y(A)}{y(B)}\,p(B)\Bigr)-c\,t^2p(A),
 \]
-Clipping to $[0,1]$ cannot increase energy, so the minimum exists.
-The edge itself gives $0<c_e R_e\le1$. Rescaling any function $y$
-by subtracting $y_v$ and dividing by $y_u-y_v$ gives
-\begin{equation}\label{dir}
-       (y_u-y_v)^2\le R_e\mathcal E_{F,p}(y),
-\end{equation}
-also immediate if the two values agree.
-
-\begin{lemma}\label{electrical}
-For any free set $F$ in a finite simple graph of maximum degree at most
-$d$, there is a nonnegative concave, positively homogeneous function
-$B_F$ of the positive prices, with
-\begin{equation}\label{res}
- B_F(p)\le(1+\log(d+1))|p|,\qquad
- B_F(p)-B_{F-e}(p)\ge c_e^2 R_e/2\quad(e\in F).
-\end{equation}
-Here and below $F-e$ deletes $e$, and the resistance is measured before deletion.
+where either $t>0$ and $c=\frac12$, or $|t|\le\frac16$ and $c=\frac35$.
 \end{lemma}
 \begin{proof}
-Choose an ordering of the vertices and linearly independent real unit
-vectors $\xi_i$ in any finite dimension. Require their inner products
-$q_{ij}$ to be nonzero on $F$. Let $\lambda_i$ be the squared distance
-of $\xi_i$ to the span of the preceding vectors. Minimize
-\begin{equation}\label{gram}
-       \sum_{ij\in F} c_{ij}(-\log q_{ij}^2)
-                 +\sum_i p_i(-\log\lambda_i)
+\emph{Claim.} If $\lambda_v>0$ for $v\in B$ and $\sum_{v\in B}y_v\lambda_v=y(B)$, then $z$ stays good on $S$ when
+$z_v$ is replaced by $\lambda_vz_v$ for all $v\in B$.
+
+The polynomials $Q$ factor over the connected components of the graph that $\Gamma$ induces on $S$. So it suffices to look at the component $U$ that contains $B$.
+We first show that every $z$ that is good on $U$ has $Q_T(z)>0$ for all proper subsets $T$ of $U$. Otherwise let $T$ be minimal with
+$Q_T=0$. It is not empty, so some $w\in U\setminus T$ has a neighbor in $T$. By \eqref{rec}
+$Q_{T\cup\{w\}}=Q_T-z_wQ_{T\setminus\Gamma[w]}<0$, a contradiction.
+
+An independent set contains at most one vertex of the clique $B$. Hence for every vector $z'$ that agrees with $z$ outside $B$
+\begin{equation}\label{simplex}
+ Q_U(z')=\kappa-\sum_{v\in B}z'_v\kappa_v,\qquad \kappa=Q_{U\setminus B}(z)>0,\quad \kappa_v=Q_{U\setminus\Gamma[v]}(z)>0 .
 \end{equation}
-over these choices to define $B_F$. Each fixed objective is nonnegative,
-concave and homogeneous in $p$ since $c_{ij}$ is a minimum of linear
-functions. Taking the infimum preserves these properties. With orthonormal
-$e_0,e_1,\ldots,e_{|V|}$ take $\xi_i=(\sqrt d\, e_0+e_i)/\sqrt{d+1}$.
-Then $\lambda_i\ge1/(d+1)$, $-\log q_{ij}^2=2\log(1+1/d)\le2/d$,
-and $\sum c_{ij}\le d|p|/2$, proving the upper bound.
+Here $\kappa$ and $\kappa_v$ do not depend on the coordinates in $B$. If $z'$ is positive and $\sum_{v\in B}z'_v\kappa_v\le\kappa$, then $z'$ is good on $U$. To
+see this move from $z$ to $z'$ on a straight line. The inequality $Q_U\ge0$ holds all along. If goodness were lost, some $Q_T$ with $T\ne U$
+would have to vanish first, at a point that is still good, and we have excluded that. Since $z$ has least cost, the numbers $z_v\kappa_v/\kappa$, $v\in B$,
+maximize $\sum_{v\in B}y_v\log s_v$ over all $s>0$ with $\sum s_v\le1$. The only maximum is $s_v=y_v/y(B)$. So $\sum_{v\in B}\lambda_vz_v\kappa_v=\kappa$, which
+proves the claim.
 
-For clarity, the minimum is attained. The Gram matrices with diagonal
-one that are positive semidefinite form a compact set, since their
-entries have absolute value at most one. Every such matrix is realized
-by vectors by taking a square root. On a bounded sublevel of
-\eqref{gram} all $\lambda_i$ and all required $q_{ij}^2$ stay bounded
-away from zero because the prices are positive. Gram--Schmidt gives the
-determinant as $\prod_i\lambda_i$ by triangular factorization. Thus
-a limiting matrix is positive definite and the distances are continuous
-there, being ratios of successive principal determinants. There are
-only finitely many orders.
-
-For fixed vectors put the prices in decreasing order. Indeed, interchanging
-two adjacent entries with the more expensive one later increases its
-$\lambda$ weakly, keeps their product fixed and changes no other distance.
-The cost therefore cannot rise. In this order the second sum in
-\eqref{gram} equals
+Now put $\theta=y(A)/y(B)\le1$ and let $\lambda_v=(1+t)/(1+t\theta)$ for $v\in A$ and $\lambda_v=1/(1+t\theta)$ for
+$v\in B\setminus A$. These satisfy the condition of the claim. The new vector is good on $C$, so
 \[
-               \int_0^\infty -\log\det Q_s\,ds ,
+ \sum_{v\in C}p_v\log\frac1{z_v}-L(C,p)\ge\sum_{v\in B}p_v\log\lambda_v=p(A)\log(1+t)-p(B)\log(1+t\theta).
 \]
-where $Q_s$ is the Gram matrix on vertices of price at least $s$, with
-empty determinant one. Each layer is a prefix and the term for $i$
-occurs over length $p_i$. This is a finite sum of rectangles.
-
-Fix a minimizer and a minimizing voltage $z$ for $e$. Replace each
-$\xi_i$ by $(\cos(\theta z_i)\xi_i,\sin(\theta z_i)\xi_i)$ in two
-orthogonal copies of the space. Its inner product with the new $j$ is
-$q_{ij}\cos(\theta(z_i-z_j))$, nonzero on $F$ for small $\theta$.
-In any subset and any order the squared distances cannot decrease.
-Indeed the contraction
-\[
-     (a,b)\longmapsto \cos(\theta z_i)a+\sin(\theta z_i)b
-\]
-sends the current vector to $\xi_i$ and each predecessor to a multiple
-of the old predecessor. Apply it to every residual in the distance
-minimization. This proves independence and determinant monotonicity,
-the latter a case of Oppenheim's inequality \cite[p.~1]{fallat}.
-
-In a layer containing $u,v$ evaluate its determinant with these two
-vertices first. This does not change the layer or the order in the
-objective. Writing $q=q_{uv}$, the first two squared distances now
-have product $1-q^2\cos^2\theta$ in place of $1-q^2$. The other
-distances do not fall. Such layers have total length $c_e$. By optimality,
-\[
- c_e\log\frac{1-q^2\cos^2\theta}{1-q^2}
- \le \sum_{ij\in F} c_{ij}\bigl(-\log\cos^2(\theta(z_i-z_j))\bigr).
-\]
-Divide by $\theta^2$ and let $\theta\to0$. Using
-$\sin s/s\to1$ and $\log(1+s)/s\to1$, we get
-$c_e q^2/(1-q^2)\le1/R_e$. Hence
-$-\log q^2\ge\log(1+c_eR_e)\ge c_eR_e/2$, since the derivative
-of $\log(1+s)$ is at least $1/2$ on $[0,1]$. Keeping the same vectors
-and order after deletion saves $c_e(-\log q^2)$, proving \eqref{res}.
+Use $\log(1+t\theta)\le t\theta$ and $\log(1+t)\ge t-c\,t^2$. The latter holds since $\log(1+t)-t+ct^2$ vanishes at $t=0$ and has the derivative
+$t\,(2c(1+t)-1)/(1+t)$. In both cases $2c(1+t)\ge1$, so this has the sign of $t$.
 \end{proof}
 
-\section{The budget over partitions}
+\section{Scales and the reserve}
 
-Define $H(a,b)=(a+b)\log(a+b)-a\log a-b\log b$ for $a,b>0$.
-It is $(a+b)$ times the binary entropy $H(s,1-s)$ at $s=a/(a+b)$.
-The latter has second derivative $-1/(s(1-s))$ and maximum $\log 2$
-at $1/2$. Thus $0\le H(a,b)\le(a+b)\log2$, and $H$ is homogeneous
-and superadditive by concavity of binary entropy with weights given by
-the two totals. For homogeneous functions superadditivity and concavity
-are equivalent, by applying either inequality to scaled inputs.
-
-Our full budget is
-\begin{equation}\label{budget}
- V_F(p)=64\epsilon\sum_{e\in F}p(e)
- +\sum_{v:\deg_F(v)>0}p_v
- +\epsilon\sum_{ij\in F}H(p_i,p_j)+K B_F(p)+J_F(p).
-\end{equation}
-Only $J_F$ uses a partition. Fix any integer $M\ge1$ with $|V|\le D_{M+1}$.
-Minimize the following total over partitions of $V$ into nonempty
-parts and all choices within them. Pay $\min(p_i,p_j)$ for every free
-edge between parts. For each part $C$ of size $n$ choose an integer depth
-$0\le m\le M$ with $n\le D_{m+1}$ and pay
-\begin{equation}\label{size}
- \epsilon d\,p(C)\left(
-     \mathbf 1_{n\ge2}+\sum_{i=1}^m\frac1{i^2}
-                    +\frac{\log n}{4(m+1)^2 A_{m+1}}\right).
+From now on we treat two cases side by side: simple graphs of maximum degree at most $d$, where we put $r=2$, and general hypergraphs of rank at most $r$ and maximum degree at most $d$. We speak of
+\emph{case G} and \emph{case H}. Let $N=(r-1)d+1$ and $\Lambda=\log N$, and let $W$ be the bound claimed in the theorem. If $W=d$ the lead bound is automatic. We check the shorter bounds for both branches at the end of Section~7. For the strategy assume
+$W<d$. In particular $d\ge2$, because $73.5\log2>1$. Put
+$\xi=\sqrt{d/\Lambda}$. Then $d=\xi^2\Lambda$ and $\sqrt{d\Lambda}=\xi\Lambda$. The proof uses these numbers, where $j\ge0$.
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccccccc@{}}
+\hline
+ & $W/\Lambda$ & $\eta$ & $K$ & $\varrho_0$ & $\varrho_{j+1}$ & $h_*$ & $\tau,\ \sigma$\\
+\hline
+case G & $10.75\,\xi+73.5$ & $8/(\xi+11.25)$ & $4\Lambda/\eta$ & $1$ & $23\cdot6^j$ & $14/3$ & $11/20,\ 1/20$\\
+case H & $22.05\,\xi+285.25$ & $16/(\xi+12)$ & $15\Lambda/\eta$ & $5$ & $45\cdot9^j$ & $6$ & $3/8,\ 1/40$\\
+\hline
+\end{tabular}
+\end{center}
+As $W<d$ we have $W/\Lambda<\xi^2$, which gives $\xi>15.45$ in case G and $\xi>31$ in case H. Since $\Lambda\ge\log3>1$, in case H $d>961$ and $\Lambda>6$. In case G
+$d>238$, so $\Lambda>5$, so $d>1190$ and $\Lambda>7$, so $d>1670$ and $\Lambda>7.2$. Hence
+\begin{equation}\label{basic}
+ \eta\le\tfrac3{10}\ \text{in case G},\qquad \eta\le\tfrac38\ \text{in case H},\qquad \sigma K\ge3,\qquad (h_*-2)K\ge256 .
 \end{equation}
 
-For each $1\le i\le m$ let $U_i(v,w)$ for $v,w\in C$ indicate distance
-at most $r_i$ in the \emph{original graph}, including the diagonal.
-Paths may leave the part. Every row and column sum is at most $D_i$.
-Put $S_i=U_i p$ using only prices in $C$. Choose $s_{v,i}\ge G_i$
-and $0<\tau_v\le p(C)$, and pay
-\begin{equation}\label{forecast}
- \sum_{i=1}^m b_i\sum_{v\in C}
- \left(p_v\log\frac{s_{v,i}}{G_i}+\frac{S_i(v)}{s_{v,i}}\right)
- +a_{m+1}\sum_{v\in C}\left(\tau_v-p_v\log\frac{\tau_v}{p(C)}\right).
-\end{equation}
-Starting with $z_{m+1}=\tau$, form $z_i(v)=(U_i z_{i+1})(v)/s_{v,i}$
-for $i=m,\ldots,1$. The last charge for the part is
-\begin{equation}\label{max}
-             I_C=\max_{uv\in F[C]}(z_1(u)+z_1(v)),
-\end{equation}
-where $F[C]$ consists of the free edges within $C$. An empty maximum
-is zero. At depth zero $z_1=\tau$.
-
-\begin{lemma}\label{initial}
-For each $F$ and $p>0$ the minimum defining $J_F$ exists.
-Both $J_F$ and $V_F$ are nonnegative, concave and homogeneous in $p$,
-and cannot increase on deletion. Moreover $V_F(p)\le W|p|$.
-\end{lemma}
-\begin{proof}
-At fixed $p$, bounded cost bounds the ratios above and keeps the
-$\tau_v$ away from zero by \eqref{forecast}. Compactness and continuity
-give minima for the finitely many discrete choices. To vary $p$, fix
-the ratios and the fractions $\tau_v/p(C)$. Every $z_i$ is then a
-fixed vector times $p(C)$, so even \eqref{max} is linear in $p$.
-The crossing costs are concave. Taking the infimum gives the asserted
-shape of $J_F$. Deleting edges at fixed choices can only reduce crossing
-costs and maxima, since all $U_i$ stay fixed. The other terms of
-\eqref{budget} have the required properties by construction and
-Lemma~\ref{electrical}.
-
-At fixed ratios, changing one coordinate of $z_i$ by $\delta$ changes
-each coordinate of $z_1$ by at most $L_i|\delta|$. For $i=1$ this
-is immediate. Otherwise the first step towards $z_1$ uses a single
-column with entries at most $1/G_{i-1}$ and each subsequent step costs
-at most its row sum bound $D_j$. In particular
-\begin{equation}\label{influence}
-                 I_C\le2 L_{m+1}\sum_{v\in C}\tau_v .
-\end{equation}
-
-Use one part of depth $M$, $s_{v,i}=D_i$ and $\tau_v=|p|/|V|$.
-In units of $\epsilon d|p|$, \eqref{size} costs at most $1+2+1/4$
-by $\sum_{i\ge1}1/i^2\le1+\int_1^\infty x^{-2}\,dx$.
-The ratio terms cost at most $1/4$ since $\sum_{v\in C}S_i(v)\le D_i |p|$, by \eqref{price}.
-The terminal sum with \eqref{max} costs at most
-$a_{M+1}(2+A_{M+1})|p|$ in original units by \eqref{influence}
-and $2L_{M+1}\le a_{M+1}$. This is at most another $1/4$ in the
-chosen units. The four terms before $J_F$ cost respectively at most
-$64,1/4,1,1/4$ since $\sum_{e\in F}p(e)\le d|p|$,
-$\epsilon d\ge4$, and $(1+\log(d+1))/(40\ell)<1/4$.
-The sum is less than $70$.
-\end{proof}
-
-In particular \eqref{inv} holds at the start. The next two sections
-describe what the minimum guarantees during play.
-
-\section{Splitting a minimizing part}
-
-Fix $F$, $p>0$ and any minimizing choices for $J_F(p)$. In a part
-$C$ of depth $m$ let $c(\partial S)$ denote the total conductance
-$\min(p_u,p_v)$ of free edges between $S$ and $C\setminus S$. Put
+For $i\ge0$ put
 \[
-                    h_*=\frac{\epsilon\log 2}{8(m+1)^2 A_{m+1}} .
+ M_i=128^i,\qquad t_i=\frac\eta{4^i},\qquad \alpha_i=\frac1{\eta\,32^i},\qquad h_0=0,\qquad h_i=h_*-\frac6{3^i}\quad(i\ge1).
 \]
+The small number $\eta$ is the error that we allow, $\varrho_i$ is a radius, $\alpha_i$ the weight of a logarithmic charge, $h_i$ a fee, and $M_i$ the mass that a ball should have. Clearly
+\begin{equation}\label{pay}
+ \alpha_it_iM_i=1,\qquad \sum_{j\ge0}t_j=\tfrac43\eta,\qquad h_i+\tau3^{-i}\le h_*.
+\end{equation}
 
-\begin{lemma}\label{cuts}
-For $S\subseteq C$ the cut satisfies the following three bounds.
+\begin{lemma}\label{scales}
+For all $n\ge i\ge0$
 \begin{align}
- c(\partial S)&\ge h_i d p(S)
-       &&(|S|\le D_i,\quad 1\le i\le m),\label{local}\\
- c(\partial S)&\ge h_* d p(S)
-       &&(|S|\le |C|/2),\label{global}\\
- c(\partial S)&\ge (\epsilon/2)d p(S)
-       &&(|S|=1,\quad |C|\ge2).\label{single}
+ &\sum_{j=0}^{n}\alpha_j\log(4N^{2\varrho_j})\le K,\label{entropy}\\
+ &\alpha_i(1+\varrho_i\Lambda)\le\tau\,3^{-i}K,\label{terminal}\\
+ &h_m-h_i\ge4\cdot3^{-i}\qquad\text{for }m>i,\text{ except for }i=0\text{ in case G}.\label{gap}
 \end{align}
 \end{lemma}
 \begin{proof}
-Assume $S$ is nonempty. Split it off at any depth $j\le m$ for which
-$|S|\le D_{j+1}$. On a nonempty remainder keep the depth, the ratios
-and the terminal values clipped to its new mass. Each surviving
-$S_i(v)$ can only decrease. The terminal fraction increases or stays
-fixed and the linear terminal cost cannot rise. The matrices restrict
-to submatrices, so the forecasts and the maximum on the remainder
-cannot increase. Its size cost per unit mass cannot increase either.
+For \eqref{entropy} divide the terms by $K$ and use $\log4<1.4$. In case H the term for $j$ is at most
+$(1.4/\Lambda+10\cdot9^j)/(15\cdot32^j)\le0.69\,(9/32)^j$, and these numbers add up to less than $1$. In case G the term for $j=0$ is at most
+$(1.4/\Lambda+2)/4\le0.55$ and the term for $j+1$ is at most $(1.4/\Lambda+46\cdot6^j)/(128\cdot32^j)\le0.361\,(6/32)^j$. These add up to less than $0.55+0.445$. For \eqref{terminal} divide the left side by $K$. In case H the result is at most $0.35\,(9/32)^i$. In case G it is at most $0.29$ for $i=0$ and at most
+$0.181\,(6/32)^{i-1}\le\tau3^{-i}$ for $i\ge1$. Finally $h_m-h_i\ge h_{i+1}-h_i$. This is $4\cdot3^{-i}$ for $i\ge1$ and $h_*-2$ for $i=0$.
+\end{proof}
 
-On $S$ inherit all ratios through $j$. Their terms are covered by
-the old charges at these same vertices, since again the numerators
-only decrease. Use $\tau_v=p_v$ on $S$. For $\alpha_v=p_v/p(S)$,
-Jensen's inequality gives
-$\sum_{v\in S}\alpha_v\log(1/\alpha_v)\le\log |S|$.
-By \eqref{influence} and \eqref{price} the fresh terminal cost and
-the one new maximum together cost at most
+\paragraph{Dependency graphs.} Two different vertices are at distance one if some edge of the whole board $X$ contains both. Let $B(v,\varrho)$ be the ball of radius $\varrho$ about $v$ for this distance. As $v$ has at most $(r-1)d$ neighbors,
+$|B(v,\varrho)|\le N^\varrho$. Distances and balls never change during the game. Let $n=|V|\ge1$. For $0\le i\le n$ let $\Gamma_i$ be the dependency graph that joins distinct vertices at distance at
+most $2\varrho_i$, except that $\Gamma_n$ is the complete graph. The sets $\Gamma_i[v]$ have at most $N^{2\varrho_i}$ elements. For $i=n$ this holds since
+$n<2^n\le N^{\varrho_n}$. Write $L_i$ for the charge $L$ of $\Gamma_i$ and
+\[
+ H(C,p)=\sum_{i=0}^n\alpha_iL_i(C,p),\qquad\text{so}\qquad 0\le H(C,p)\le K\,p(C)
+\]
+by Lemma~\ref{region} and \eqref{entropy}.
+
+A depth $m\in\{0,\dots,n\}$ is \emph{allowed} for a set $C$ of vertices if $C$ is a clique in $\Gamma_m$ and $|C|\le N^{\varrho_m}$. Then it is allowed for every subset of $C$.
+The depth $m\le n$ is allowed for every subset of a ball of radius $\varrho_m$, and $n$ is allowed for $V$.
+
+\paragraph{The cost of a part.} Let $F$ be a set of edges and let the depth $m$ be allowed for $C$. For a test $y$ let $b_F(C,y)$ be the largest price $y(f)$ of an
+edge $f\in F$ with $f\subseteq C$, or zero if there is none. Let $\Phi_F(C,m;p)$ be the infimum of
+\begin{equation}\label{part}
+ h_mK\,p(C)+\sum_{i=0}^n\alpha_i\sum_{v\in C}p_v\log\frac1{z^i_v}+\alpha_mT_C(p,y)+b_F(C,y),
+\end{equation}
+where $T_C(p,y)=\sum_{v\in C}\bigl(y_v-p_v\log(y_v/p(C))\bigr)$, over all tests $y$ and all $z^0,\dots,z^n$ such that $z^i$ attains the minimum $L_i(S_i,y)$ for some set $S_i\supseteq C$. We call such $y,z^0,\dots,z^n$ \emph{admissible} for $C$.
+For $C=\emptyset$ all sums and the maximum are zero, so $\Phi_F(\emptyset,m;p)=0$. No logarithm or division is needed in this case.
+For $C\ne\emptyset$ the vector $y$ is a forecast of the prices in $C$. The function $y_v-p_v\log y_v$ is smallest at $y_v=p_v$. So $T_C(p,y)\ge T_C(p,p)$, and by concavity of the logarithm and \eqref{terminal}
+\begin{equation}\label{forecastcost}
+ 0\le\alpha_mT_C(p,p)\le\alpha_m(1+\log|C|)\,p(C)\le\tau\,3^{-m}K\,p(C).
+\end{equation}
+The last bound holds also for the empty part, omitting the middle expression. The value of \eqref{part} is therefore $B_m(C,p)+E+b_F(C,y)$ with
+\begin{equation}\label{regret}
+ B_m(C,p)=h_mK\,p(C)+H(C,p)+\alpha_mT_C(p,p),\qquad E\ge0.
+\end{equation}
+The \emph{regret} $E$ is a sum of nonnegative terms, one for each $i$ and one for the forecast. The choice $y=p$ and $S_i=C$ has $E=0$. So
 \begin{equation}\label{fresh}
- a_{j+1}(2+A_{j+1})p(S)
- \le \frac{\epsilon d\log 2}{8(j+1)^2 A_{j+1}}p(S).
+ \Phi_F(C,m;p)\le B_m(C,p)+b_F(C,p).
 \end{equation}
-The only new crossing cost is $c(\partial S)$. These comparisons
-also allow $S=C$, when we simply change the depth. By minimality the
-cut must cover the saving in \eqref{size} less \eqref{fresh}.
 
-For \eqref{local} choose $j=i-1$. Per unit mass of $S$ the sum in
-\eqref{size} saves at least $\epsilon d/i^2$ and the new logarithmic
-term costs at most $\epsilon d/(4i^2)$. Subtract at most
-$\epsilon d/(8i^2)$ more by \eqref{fresh}. For \eqref{global} keep
-$j=m$. The logarithm saves at least $2h_*d$ per unit and the fresh
-cost is at most $h_*d$. Finally, the indicator never increases on
-either side. For \eqref{single} use $j=0$ on the singleton. Its
-entire size cost vanishes, saving at least $\epsilon d$ per unit,
-and the fresh cost is at most $\epsilon d/8$. This works even at $m=0$.
-\end{proof}
+\paragraph{The cost of a cover.} A \emph{cover} of $F$ is a finite set $\mathcal P$ of pairs $(C,m)$, called parts, where $m$ is allowed for $C$. In case H every edge of $F$ must lie in $C$ for some part $(C,m)$. In
+case G edges may stay uncovered, and an uncovered edge $vw$ pays the toll $\min(p_v,p_w)$. Let $V_F$ be the set of vertices that lie in an edge of $F$, and let $J_F(p)$ be the minimum over all covers of
+\[
+ p(V_F)+\sum_{(C,m)\in\mathcal P}\Phi_F(C,m;p)+\text{(tolls of the uncovered edges)} .
+\]
+There are finitely many covers, so the minimum is attained. A vertex may belong to several parts and is then paid for in each of them.
 
-\begin{lemma}\label{accuracy}
-In each minimizing part, $(1-2\epsilon)p_v\le z_1(v)\le p_v$ for every
-$v$. For $e\in F[C]$ it follows that
-\begin{equation}\label{drop}
- J_F(p)-J_{F-e}(p)\ge (1-2\epsilon)p(e)-
-                   \max_{f\in F[C],\, f\ne e} p(f).
-\end{equation}
-For $e=uv$ crossing parts the drop is at least $\min(p_u,p_v)$.
+\begin{lemma}\label{shape}
+The functions $H(V,p)$ and $J_F(p)$ are nonnegative, homogeneous and superadditive in $p$. The cost $J_F$ does not increase when an edge is deleted from $F$. For every test
+$J_X(p)\le((1+h_*)K+2)\,p(V)$.
 \end{lemma}
 \begin{proof}
-Put $s^0_{v,i}=\max(G_i,S_i(v)/p_v)$. We first show
-\begin{equation}\label{window}
- \frac{p_v}{1+\epsilon}\le\tau_v\le p_v,\qquad
- s^0_{v,i}\le s_{v,i}\le(1+\eta_i)s^0_{v,i}.
-\end{equation}
-The scalar terms of \eqref{forecast} are minimized at $p_v$ and
-$s^0_{v,i}$ respectively, by differentiation. Decreasing a larger
-$\tau_v$ or increasing a smaller ratio towards those minima can only
-decrease the forecasts. Thus $\tau_v\le p_v$ and $s_{v,i}\ge s^0_{v,i}$.
-Inductively $z_i\le p$ at every level.
-
-If $\tau_v<p_v/(1+\epsilon)$, increasing it saves at rate
-$a_{m+1}(p_v/\tau_v-1)>4L_{m+1}$ against at most $2L_{m+1}$
-in \eqref{max}, by the single-coordinate estimate of
-Lemma~\ref{initial}. If $s_{v,i}>(1+\eta_i)s^0_{v,i}$, decreasing
-its logarithm saves at rate
-\[
- b_i(p_v-S_i(v)/s_{v,i})>
- b_i p_v\eta_i/(1+\eta_i)>4L_i p_v .
-\]
-Only $z_i(v)$ changes at level $i$, at rate $z_i(v)\le p_v$,
-so the maximum increases at rate at most $2L_i p_v$. These upper
-bounds hold separately for each of finitely many edges, hence also
-for the upper right derivative of a tied maximum. Either strict
-improvement contradicts minimality, proving \eqref{window}.
-
-A ball about $v$ in the free graph on $C$ has size at most $D_i$
-through radius $r_i$. By \eqref{local} its mass grows by a factor
-at least $1+h_i$ at every step to that radius. Indeed the cut ends
-in the new shell and each new vertex $w$ receives at most $dp_w$.
-The original ball contains this free ball. Thus
-$S_i(v)\ge(1+h_i)^{r_i}p_v\ge G_i p_v$ since
-$\log(1+h_i)\ge h_i/2$. Applying $U_i$ to $p$ and dividing by
-the chosen ratios therefore loses at most a factor $1+\eta_i$.
-By positivity and \eqref{window},
-\[
- z_1(v)\ge\frac{p_v}{(1+\epsilon)\prod_{i=1}^m(1+\eta_i)}
-        \ge e^{-2\epsilon}p_v\ge(1-2\epsilon)p_v ,
-\]
-using $\sum_i\eta_i=\epsilon$. This includes $m=0$.
-Keeping the old choices after deletion removes the crossing charge
-or changes the maximum from at least $(1-2\epsilon)p(e)$ to at most
-the alternative in \eqref{drop}. Minimizing again only helps.
+For $H$ this is Lemma~\ref{region}. All terms of \eqref{part} are nonnegative. Fix the cover, the $z^i$ and the vector $y/p(C)$ in each nonempty part. This is possible
+because the condition on $z^i$ does not change when $y$ is scaled. Indeed, writing $y=p(C)u$ turns $T_C$ into $p(C)u(C)-\sum_{v\in C}p_v\log u_v$ and the maximum into $p(C)b_F(C,u)$. Thus \eqref{part} is linear in $p$. The tolls are
+minima of linear functions. An infimum of superadditive homogeneous functions is again superadditive and homogeneous. The choices do not depend on $F$, except that a cover of $F$ also covers $F\setminus\{e\}$. Deleting an
+edge can only lower $V_F$, the tolls and the maxima. For the bound take the single part $V$ at depth $n$. By \eqref{fresh}, \eqref{forecastcost} and \eqref{pay} it costs at most $((h_n+\tau3^{-n})K+K+1)\,p(V)\le((h_*+1)K+1)\,p(V)$.
 \end{proof}
 
-\section{A voltage bound independent of the number of vertices}
+\section{Balls inside a part are heavy}
 
-\begin{lemma}\label{volt}
-Let $C$ be any minimizing part at $p>0$, of depth $m$.
-If $y$ is real on $C$, $\mathcal E_{F[C],p}(y)\le2/\epsilon$ and
-$a$ is a median of $y$ by \emph{number of vertices}, then
-\begin{equation}\label{point}
-             \min(1,p_v)|y_v-a|\le\epsilon\qquad(v\in C).
-\end{equation}
+Fix $F\subseteq X$, a test $p$, a cover $\mathcal P$ that attains $J_F(p)$ and a part $(C,m)$ in it.
+
+\begin{lemma}\label{replace}
+\textup{(a)} For every $S\subseteq C$
+\[
+ \Phi_F(C,m;p)\ \ge\ \Phi_F(C\setminus S,m;p)+h_mK\,p(S)+H(S,p).
+\]
+\textup{(b)} Let $i<m$ and $S\subseteq U\subseteq C$, let the depth $i$ be allowed for $U$, and suppose that every edge of $F$ that lies in $C$ and meets $S$ lies in $U$. Then
+\[
+ h_mK\,p(S)+H(S,p)\ \le\ (h_i+\tau3^{-i})K\,p(U)+H(U,p)+b_F(U,p).
+\]
+\textup{(c)} In case G, if $m\ge1$ and $v\in C$, then $p(C\cap B(v,1))\ge256\,p_v$.
 \end{lemma}
 \begin{proof}
-A singleton is immediate. Otherwise take $u=(y-a)_+$ or $u=(a-y)_+$.
-Its positive support has size at most $|C|/2$ and its energy $E(u)$
-within $C$ is at most $2/\epsilon$ by contraction.
+(a) Take $y,z^0,\dots,z^n$ admissible for $C$. They are admissible for $C\setminus S$ too. Compare the values of \eqref{part}. The fee falls by $h_mK\,p(S)$. In the first sum the terms of $S$ add up to at
+least $H(S,p)$, since each $z^i$ is good on $S$. In $T$ the terms of $C\setminus S$ do not rise, because $p(C\setminus S)\le p(C)$, and the terms of $S$ were nonnegative, as
+$y_v-p_v\log(y_v/p(C))\ge p_v-p_v\log(p_v/p(C))\ge p_v$. The maximum does not rise. The remaining cost is bounded below by the infimum for $C\setminus S$. Taking the infimum on $C$ proves (a), even if no best forecast exists.
 
-We use the level-set argument in the proof of the Cheeger inequality
-\cite[Theorem 13.10 and Lemma 13.13, pp.~183--185]{lp}.
-For $f\ge0$ on $C$ put $T(f)=\sum_{w\in C}p_w f_w^2$. If every
-subset $S$ of its positive support has $c(\partial S)\ge hd p(S)$,
-then
-\begin{equation}\label{coarea}
- hd T(f)\le\sum_{ij\in F[C]}c_{ij}|f_i^2-f_j^2|
-                \le2\sqrt{d E(f) T(f)} .
-\end{equation}
-Integrate the cut inequality for $f^2>s$ over $s\ge0$. Each vertex
-appears for length $f_i^2$ and each edge crosses for length
-$|f_i^2-f_j^2|$. For the second inequality use Cauchy--Schwarz on
-$|f_i-f_j|(f_i+f_j)$ and
-$\sum c_{ij}(f_i+f_j)^2\le2d T(f)$ by the weighted degree bound.
-Applying \eqref{global} only to subsets of the support of $u$ gives
-\begin{equation}\label{cap}
-                     T(u)\le\frac{8}{d\epsilon h_*^2}.
-\end{equation}
-
-Suppose \eqref{point} fails at $v$ and choose the sign giving
-$\min(1,p_v)u_v>\epsilon$. Then $p_v u_v^2>\epsilon^2$ since
-$\min(1,p_v)^2\le p_v$. Let $B_j$ be the radius-$j$ ball at $v$
-in the free graph on $C$ and $T_j=\sum_{w\in B_j}p_w u_w^2$.
-For the first shell use \eqref{single} and
-$u_v^2\le2(u_v-u_w)^2+2u_w^2$ on each incident edge. This gives
+(b) Replace the part $(C,m)$ by the two parts $(C\setminus S,m)$ and $(U,i)$. An edge of $F$ in $C$ that misses $S$ lies in $C\setminus S$, and one that meets $S$ lies in $U$. So this is again a cover, and no
+edge becomes uncovered. As $\mathcal P$ has least cost,
 \[
- \tfrac12 d\epsilon^3
- < u_v^2 c(\partial B_0)
- \le 2E(u)+2\sum_{w:\,vw\in F[C]}c_{vw}u_w^2
- \le 4/\epsilon+2T_1 .
+ \Phi_F(C,m;p)\le\Phi_F(C\setminus S,m;p)+\Phi_F(U,i;p).
 \]
-Here simplicity matters. Each neighbor occurs once and $c_{vw}\le p_w$.
-As $d\epsilon^4=(40\ell)^4\ge16$, we have
-\begin{equation}\label{seed}
-                       T_1\ge d\epsilon^3/8 .
-\end{equation}
-At $m=0$ this exceeds \eqref{cap}. Indeed the required strict
-inequality is $d\epsilon^3\log 2>64 A_1$, and the left side is
-$40^3 t\ell^3\log2$ while $64 A_1\le320t\ell$.
+The right side already charges for the overlap $U\setminus S$ in both parts. If a new part is already in the cover, inserting it costs zero, so the inequality still holds. Use (a) on the left, and \eqref{fresh} and \eqref{forecastcost} for the last term.
 
-Now $m\ge1$. For $1\le i\le m$ and $1\le j\le r_i$ \emph{every}
-subset of $B_j$ has size at most $D_i$. Apply the first half of
-\eqref{coarea} with \eqref{local} to $u$ on $B_j$ extended by
-zero. On internal edges the second half of the same calculation
-bounds the sum by $2\sqrt{d E(u) T_j}$, using the original energy
-only there. Each exiting edge contributes $c_{ab}u_a^2$ with
-$a\in B_j\setminus B_{j-1}$, since a neighbor of $B_{j-1}$ lies in
-$B_j$. Thus exits cost at most $d(T_j-T_{j-1})$. Dividing by $d$ gives
-\begin{equation}\label{shell}
-          h_i T_j\le 2\sqrt{2T_j/(\epsilon d)}+T_j-T_{j-1}.
-\end{equation}
+(c) Replace $(C,m)$ by $(C\setminus\{v\},m)$. The only edges that may become uncovered are the edges $vw\in F$ with $w\in C$. Each of them pays at most $p_w$, and different edges have different ends $w$, because the graph is simple.
+So minimality and (a) give $h_mK\,p_v\le p(C\cap B(v,1))$. As $m\ge1$ we have $h_mK\ge h_1K=(h_*-2)K\ge256$.
+\end{proof}
 
-Put $r_0=1$. If $T_{r_{i-1}}\ge Q_i=32/(\epsilon d h_i^2)$, then
-for $r_{i-1}<j\le r_i$ monotonicity gives $T_j\ge Q_i$. Squaring
-shows the radical term, including its coefficient, is at most
-$h_i T_j/2$. Hence $T_j\ge T_{j-1}/(1-h_i/2)$ by \eqref{shell}.
-There are at least $r_i/2$ steps, so
-\begin{equation}\label{iterate}
-   T_{r_i}\ge T_{r_{i-1}}\exp(h_i r_i/4)=T_{r_{i-1}}G_i .
+For each edge $f\in F$ with $\emptyset\ne f\subseteq C$ choose a vertex $v_f\in f$, in case G an endpoint of maximum price. Put
+\begin{equation}\label{sets}
+ A_0(f)=f,\qquad A_i(f)=C\cap B(v_f,\varrho_{i-1})\quad(1\le i\le m),\qquad A_{m+1}(f)=C .
 \end{equation}
-The start follows from \eqref{seed} because
-$d^2\epsilon^6=t^2(40\ell)^6\ge1024$.
-Each $Q_{i+1}/Q_i=(1+1/i)^4\le16$, whereas $G_i\ge r_i^{40}>16$.
-Thus \eqref{iterate} holds through $m$.
+These sets increase with $i$, as $f\subseteq B(v_f,1)$. For $0\le i\le m$ the set $A_{i+1}(f)$ is a clique in $\Gamma_i$.
 
-Finally put $r=r_m$. The ratio of the cap \eqref{cap} to the lower
-bound in \eqref{seed} is
+\begin{lemma}\label{heavy}
+For every edge $f\in F$ with $\emptyset\ne f\subseteq C$ we have $p(A_i(f))\ge M_i\,p(f)$ for $0\le i\le m$.
+\end{lemma}
+\begin{proof}
+We use induction on $i$ for all these edges at once. The case $i=0$ is clear. For the step to $i=1$ in case G with $m\ge1$, let $f=v_fw$. Then $p(f)\le2p_{v_f}$, and Lemma~\ref{replace}(c) gives $p(A_1(f))\ge256\,p_{v_f}\ge128\,p(f)$. In general all edges at $v_f$ may contain the same few vertices, and more steps are needed. So in all other cases let $i+1\le m$ and suppose that the lemma holds for $i$ and fails for $i+1$ at the edge $e$, so
+\begin{equation}\label{fail}
+ p(A_{i+1}(e))<128\,M_i\,p(e).
+\end{equation}
+\emph{The sets.} Let $\varrho=1$ if $i=0$ and $\varrho=\varrho_{i-1}$ if $i\ge1$. Put $S_a=C\cap B(v_e,\varrho+a)$ for $0\le a\le s$ with
 \[
-       \frac{4096(m+1)^4 A_{m+1}^2}{d^2\epsilon^6(\log 2)^2}
-                    \le 2^{14}r^{10}<r^{12},
+ s=4\ \text{ if }i=0,\qquad s=21\cdot4^{i-1}\ \text{ in case G},\qquad s=28\cdot9^{i-1}\ \text{ in case H}\qquad(i\ge1).
 \]
-since $m+1\le r$, $A_{m+1}\le r^3$ and $r>10^5$.
-The last interval alone gives a factor $G_m\ge r^{40}$. This
-contradicts $T_{r_m}\le T(u)$ and proves the lemma.
+Then $p(S_0)\ge M_ip(e)$, by the induction hypothesis or since $e\subseteq S_0$. The table shows $\varrho+s\le\varrho_i$, and
+\begin{equation}\label{room}
+ \varrho_{i-1}+s+\varrho_{i-1}\le\varrho_i\qquad(i\ge1).
+\end{equation}
+So $S_s\subseteq A_{i+1}(e)$, and the depth $i$ is allowed for every $S_a$. For $0\le a<s$ an edge of $F$ in $C$ that meets $S_a$ lies in $S_{a+1}$. Hence Lemma~\ref{replace}(b) applies to $S=S_a$ and $U=S_{a+1}$.
+
+\emph{The largest edge.} Fix such an $a$ and put $U=S_{a+1}$. We claim that $b_F(U,p)\le\sigma3^{-i}K\,p(U)$. For $i=0$ this follows from $b_F(U,p)\le p(U)$ and $\sigma K\ge3$. Let $i\ge1$ and let $f\in F$ be a nonempty edge in $U$. Its vertex $v_f$ lies in
+$B(v_e,\varrho_{i-1}+s)$, so $A_i(f)\subseteq A_{i+1}(e)$ by \eqref{room}. This is why the induction includes every edge of the part. The smaller ball is now centred at $v_f$, which need not be near the centre of $e$. The induction hypothesis for $f$ and \eqref{fail} give
+$M_ip(f)\le p(A_i(f))\le p(A_{i+1}(e))<128\,M_ip(e)$. So
+\[
+ p(f)<128\,p(e)\le\frac{128}{M_i}\,p(U)\le\frac3{3^i}\,p(U)\le\sigma3^{-i}K\,p(U).
+\]
+\emph{Growth.} Put $c=(\tau+\sigma)3^{-i}$, $P_a=K\,p(S_a)$ and $Z_a=(h_i+c)P_a+H(S_a,p)$. Then
+\[
+ (h_i+c)P_a\le Z_a\le(1+h_i+c)P_a,\qquad Z_{a+1}\ge h_mP_a+H(S_a,p)\ge Z_a+(4\cdot3^{-i}-c)P_a ,
+\]
+by Lemma~\ref{replace}(b), the claim and \eqref{gap}. For $i=0$, which occurs only in case H, $h_0=0$ and $c=0.4$. So $Z_1\ge4P_0$ and
+$Z_{a+1}\ge(1+3.6/1.4)Z_a=\frac{25}7Z_a$, and
+\[
+ P_4\ge\tfrac57\,Z_4\ge\tfrac57\cdot4\,\bigl(\tfrac{25}7\bigr)^3P_0>128\,P_0 .
+\]
+Let $i=j+1\ge1$. Every step multiplies $Z_a$ by at least $1+(4\cdot3^{-i}-c)/(1+h_i+c)$. The fraction is
+\[
+ \frac{3.4\cdot3^{-i}}{17/3-5.4\cdot3^{-i}}\ge\frac{0.29}{4^j}\ \text{ in case G},\qquad
+ \frac{3.6\cdot3^{-i}}{7-5.6\cdot3^{-i}}\ge\frac{0.21}{9^j}\ \text{ in case H}.
+\]
+For $j\le1$ one checks this directly. For $j\ge2$ it holds since $3.4\cdot4^j/3^{j+1}\ge2.01>0.29\cdot17/3$ and $3.6\cdot9^j/3^{j+1}\ge10.8>0.21\cdot7$. By Bernoulli's
+inequality $4^j$ or $9^j$ steps together give a factor of at least $1.29$ or $1.21$. There are $21$ or $28$ such groups of steps, and $1.29^{21}>200$, $1.21^{28}>200$. Since
+$h_i+c\ge2$, we obtain $P_s\ge\frac{Z_s}{1+h_i+c}\ge200\cdot\frac{h_i+c}{1+h_i+c}P_0\ge\frac{400}3P_0>128\,P_0$.
+
+In both cases $p(A_{i+1}(e))\ge p(S_s)\ge128\,p(S_0)\ge128\,M_ip(e)$, which contradicts \eqref{fail}.
+\end{proof}
+
+\section{Averages along a chain}
+
+We use Lemma~\ref{tilt} along the sets \eqref{sets} twice, first for the deletion of an edge and then to compare two tests. In Lemma~\ref{deletion} and part (a) of Lemma~\ref{transfer}, $(C,m)$ is a part of a cover attaining $J_F(p)$. Part (b) of Lemma~\ref{transfer} needs no part or cover.
+
+\begin{lemma}\label{deletion}
+Let $e\in F$ and $\emptyset\ne e\subseteq C$. Then
+\[
+ J_F(p)-J_{F\setminus\{e\}}(p)\ \ge\ (1-\tfrac23\eta)\,p(e)-b_{F\setminus\{e\}}(C,p).
+\]
+\end{lemma}
+\begin{proof}
+Take any admissible choice for $C$ in \eqref{part}, with forecast $y$ and regret $E$ as in \eqref{regret}. For a nonempty set $A\subseteq C$ let $\zeta(A)=\min(1,y(A)/p(A))$. If $\zeta(A)<\zeta(B)$, then
+\begin{equation}\label{clip}
+ p(A)\bigl(\zeta(B)-\zeta(A)\bigr)\le p(A)-\frac{y(A)}{y(B)}\,p(B) .
+\end{equation}
+Indeed $a=y(A)/p(A)$ is less than $1$ and less than $b=y(B)/p(B)$, and $\min(1,b)-a\le1-a/b$. For $0\le i<m$ apply Lemma~\ref{tilt} to $\Gamma_i$ with $A=A_i(e)$, $B=A_{i+1}(e)$, $t=t_i$ and $c=\frac12$, and multiply by $\alpha_i$. The left side is one of the terms of $E$, call it $E_i$, and with \eqref{clip}
+\[
+ \alpha_it_i\,p(A_i(e))\bigl(\zeta(A_{i+1}(e))-\zeta(A_i(e))-\tfrac12t_i\bigr)\le E_i .
+\]
+By Lemma~\ref{heavy} and \eqref{pay} we have $\alpha_it_i\,p(A_i(e))\ge p(e)$, and so
+\begin{equation}\label{step}
+ p(e)\bigl(\zeta(A_{i+1}(e))-\zeta(A_i(e))\bigr)\le\tfrac12t_ip(e)+E_i .
+\end{equation}
+Here we use the lower bound on mass only when the parenthesis on the left of the preceding inequality is positive. Otherwise \eqref{step} follows from $E_i\ge0$. The last step must reach $1$, even when $y(C)<p(C)$. We use the forecast term instead of another ratio. Let $A=A_m(e)$ and $t=t_m$. For $v\in A$ use $\log\frac{(1+t)y_v}{p_v}\le\frac{(1+t)y_v}{p_v}-1$ and $\log(1+t)\ge t-\frac12t^2$. The other terms of $T_C(p,y)-T_C(p,p)$ are nonnegative, so the term of the forecast in $E$ is
+\[
+ \alpha_m\bigl(T_C(p,y)-T_C(p,p)\bigr)\ge\alpha_m\bigl(t\,(p(A)-y(A))-\tfrac12t^2p(A)\bigr).
+\]
+If $\zeta(A)<1$ then $p(A)(1-\zeta(A))=p(A)-y(A)$. So \eqref{step} holds for $i=m$ with $1$ in place of $\zeta(A_{m+1}(e))$ and this term in place of $E_i$. Adding all steps gives $p(e)(1-\zeta(e))\le\frac23\eta\,p(e)+E$. As $p(e)\zeta(e)\le y(e)\le b_F(C,y)$, the value of \eqref{part} is
+\[
+ B_m(C,p)+E+b_F(C,y)\ \ge\ B_m(C,p)+(1-\tfrac23\eta)\,p(e).
+\]
+This holds for every admissible choice, hence for $\Phi_F(C,m;p)$. Now delete $e$ and keep the cover. By \eqref{fresh} the part $(C,m)$ then costs at most $B_m(C,p)+b_{F\setminus\{e\}}(C,p)$, and nothing else rises.
+\end{proof}
+
+\begin{lemma}\label{transfer}
+Let $e\in F$ be an edge and $q$ a second test with $p(e)=q(e)=1$. Put
+\[
+ \gamma=100\bigl(H(V,p+\tfrac1{100}q)-H(V,p)\bigr)-H(V,q)\ \ge\ 0 .
+\]
+\textup{(a)} If $e\subseteq C$, and $f\in F$ is an edge with $f\subseteq C$ and $p(f)\ge a$, where $0<a\le1$, then $q(f)\ge a-0.67\,\eta-5\gamma$.\\
+\textup{(b)} If $v\in e$, then $q_v\ge p_v-0.67\,\eta-5\gamma$.
+\end{lemma}
+\begin{proof}
+Let $x=p+\frac1{100}q$ and let $z^i$ attain $L_i(V,x)$. Put $E_i=\alpha_i\bigl(\sum_{v\in V}q_v\log(1/z^i_v)-L_i(V,q)\bigr)\ge0$. Then $\sum_iE_i\le\gamma$, because
+\[
+ H(V,x)=\sum_i\alpha_i\sum_{v\in V}\bigl(p_v+\tfrac1{100}q_v\bigr)\log\frac1{z^i_v}\ \ge\ H(V,p)+\frac1{100}\Bigl(H(V,q)+\sum_iE_i\Bigr).
+\]
+For nonempty sets $A\subseteq B$, where $B$ is a clique in $\Gamma_i$, apply Lemma~\ref{tilt} to the test $q$ with $C=S=V$, $y=x$ and $c=\frac35$. For $|t|\le\frac16$
+\begin{equation}\label{ratio}
+ \alpha_i\,x(A)\Bigl(t\,\Bigl(\frac{q(A)}{x(A)}-\frac{q(B)}{x(B)}\Bigr)-\frac35\,t^2\,\frac{q(A)}{x(A)}\Bigr)\le E_i .
+\end{equation}
+
+(a) Now let $\zeta(A)=\min(1,q(A)/x(A))$. Take $t=\pm0.41\,t_i$ with the sign making the linear term nonnegative, which is allowed since $0.41\cdot\frac38<\frac16$, and let $\ell=\frac35|t|=0.246\,t_i<1$. If $\zeta(A)\ne\zeta(B)$, then
+\[
+ |\zeta(A)-\zeta(B)|-\ell\ \le\ \Bigl|\frac{q(A)}{x(A)}-\frac{q(B)}{x(B)}\Bigr|-\ell\,\frac{q(A)}{x(A)} .
+\]
+This is clear if $q(A)\le x(A)$. Otherwise $\zeta(A)=1>\zeta(B)$, and the right side exceeds the left side by $(1-\ell)(q(A)/x(A)-1)$. Let $g$ be $e$ or $f$. In both cases $p(g)\ge a$. For $0\le i\le m$ let $A=A_i(g)$ and $B=A_{i+1}(g)$. By Lemma~\ref{heavy} $x(A)\ge p(A)\ge M_ia$, so \eqref{pay} and \eqref{ratio} give
+\[
+ a\,\bigl|\zeta(A_i(g))-\zeta(A_{i+1}(g))\bigr|\le0.246\,t_ia+\tfrac{100}{41}E_i .
+\]
+This is trivial if the difference on the left is at most $\ell$. Add these bounds. As $A_{m+1}(g)=C$ and $a\le1$, we get $a|\zeta(g)-\zeta(C)|\le0.328\,\eta+\frac{100}{41}\gamma$. Both chains end at $C$. The same regrets may occur along both chains, so we pay their sum twice. With $\zeta(e)=\frac{100}{101}$ this yields
+\begin{equation}\label{far}
+ a\,\Bigl|\zeta(f)-\frac{100}{101}\Bigr|\le0.656\,\eta+\tfrac{200}{41}\gamma .
+\end{equation}
+If $q(f)\ge a$ we are done. Otherwise $\zeta(f)\le\dfrac{q(f)}{p(f)+q(f)/100}\le\dfrac{q(f)}{a+q(f)/100}$, so
+\[
+ \frac{100}{101}-\zeta(f)\ge\frac{100}{101}\cdot\frac{a-q(f)}{a+q(f)/100}\ge\Bigl(\frac{100}{101}\Bigr)^2\,\frac{a-q(f)}a ,
+\]
+and \eqref{far} gives $a-q(f)\le1.0201\,(0.656\,\eta+\frac{200}{41}\gamma)\le0.67\,\eta+5\gamma$.
+
+(b) The edge $e$ itself is a clique in $\Gamma_0$, even when uncovered. Use \eqref{ratio} for $i=0$ with $A=\{v\}$, $B=e$ and $t=-0.3\,\eta$. Here $\alpha_0=1/\eta$ and $x(e)=1.01$. We get
+\[
+ \gamma\ge E_0\ge0.3\Bigl(\frac{x_v}{1.01}-q_v\Bigr)-0.054\,\eta\,q_v=\frac{0.3}{1.01}\,(p_v-q_v)-0.054\,\eta\,q_v .
+\]
+As $q_v\le1$, this gives $p_v-q_v\le\frac{1.01}{0.3}(\gamma+0.054\,\eta)\le0.67\,\eta+5\gamma$.
 \end{proof}
 
 \section{One reply for all prices}
 
-Assume \eqref{inv} before Maker takes $e=uv$. Define the old slack,
-the deletion payment and the remaining need by
-\[
-\begin{gathered}
- A(p)=W|p|-p\cdot x-V_F(p),\qquad \Delta(p)=V_F(p)-V_{F-e}(p),\\
- N(p)=p\cdot x+p(e)+V_{F-e}(p)-W|p|=p(e)-A(p)-\Delta(p).
-\end{gathered}
-\]
-Both $A$ and $\Delta$ are nonnegative. Call a test with $N(p)>0$ a
-threat. By homogeneity normalize each threat by $p(e)=1$. Then
+\begin{proof}[Proof of Theorems~\ref{graphs}\textup{(a)} and~\ref{boards}\textup{(a)}]
+Let $\mathcal M$ and $\mathcal B$ be the sets of edges taken so far by Maker and Breaker, and let $Z=(6+h_*)K+2$. We keep
+\begin{equation}\label{inv}
+ (1-1.35\,\eta)\sum_{f\in\mathcal M}p(f)-\sum_{f\in\mathcal B}p(f)+5H(V,p)+J_F(p)\ \le\ Z\,p(V)\qquad\text{for every test }p.
+\end{equation}
+At the start this holds by Lemma~\ref{shape} and $H(V,p)\le Kp(V)$. Suppose that it holds and Maker takes $e\in F$. Put $Y=F\setminus\{e\}$, and let $N(p)$ be the left side minus the right side of \eqref{inv} after this move, that is, with $\mathcal M\cup\{e\}$ and $Y$. If Breaker
+takes $f\in Y$, this falls by at least $p(f)$, because $J$ does not rise. If any test has positive need, we must exhibit a \emph{single} $f\in Y$ with $p(f)\ge N(p)$ for all $p$. This will also rule out positive need when $Y$ is empty. By \eqref{inv}
 \begin{equation}\label{need}
-                 0<N(p)\le1-64\epsilon
+ N(p)+\bigl(J_F(p)-J_Y(p)\bigr)\le(1-1.35\,\eta)\,p(e).
 \end{equation}
-by the first term of \eqref{budget}. It suffices to find one remaining
-edge $f$ with $p(f)\ge N(p)$ for every normalized threat. Indeed
-the reply subtracts $p(f)$ from the linear term, and deleting $f$
-can only lower the budget further. Nonthreats need no payment.
+Call $p$ a \emph{threat} if $N(p)>0$ and $p(e)=1$. By \eqref{need} a test with $N(p)>0$ has $p(e)>0$, so by homogeneity only threats matter. In particular an empty attack creates none. If there
+is none, any legal reply will do, and \eqref{inv} also holds if $Y$ is empty and there is no reply. Otherwise the needs of threats are bounded by $1-1.35\,\eta$. Let $\mu$ be their supremum and choose a threat $p$ with $N(p)>\mu-\eta/10100$.
 
-If the attack exhausts both ends, the second term of \eqref{budget}
-pays both prices. This covers the last unpaired move. If just $u$
-is exhausted then $N(p)\le p_v$ for all $p$, so reply at $v$,
-and similarly with the ends reversed. Whenever no threat exists,
-take any legal edge if one remains. Assume henceforth that there is
-a threat and both ends still have free edges.
-
-\begin{lemma}\label{pair}
-For any two normalized threats $p,q$ at this position, write $w=p+q$
-and $y_i=p_i/w_i$. Then
-\begin{equation}\label{agree}
- \mathcal E_{F,w}(y)\le2/\epsilon,\qquad
-             |p_u-q_u|=|p_v-q_v|\le\epsilon .
+\emph{Every other threat.} We first compare the payments required, before choosing any edge. Let $q$ be a threat and let $\gamma$ be as in Lemma~\ref{transfer}. The terms of $N$ are linear or superadditive and homogeneous, and $5H$ is one of them. So
+\[
+ 100\,N(p+\tfrac1{100}q)\ge100\,N(p)+N(q)+5\gamma .
+\]
+In particular $\frac{100}{101}(p+\frac1{100}q)$ is a threat, and the left side is at most $101\,\mu<101\,N(p)+0.01\,\eta$. Hence
+\begin{equation}\label{other}
+ N(q)\le N(p)+0.01\,\eta-5\gamma .
 \end{equation}
+
+\emph{The reply.} We now choose $f$ using $p$ alone. Lemma~\ref{transfer} may lose $5\gamma$ when we price it at $q$, exactly the saving in \eqref{other}. To cover the remaining $0.67\,\eta$ loss and $0.01\,\eta$ slack, put $a=N(p)+0.68\,\eta$, so $0<a\le1$. Fix a cover that attains $J_F(p)$.
+
+If $e$ lies in $C$ for some part $(C,m)$, then \eqref{need} and Lemma~\ref{deletion} give
+\[
+ b_Y(C,p)\ge N(p)+1.35\,\eta-\tfrac23\eta\ge a>0 .
+\]
+So there is an edge $f\in Y$ with $f\subseteq C$ and $p(f)\ge a$. This $f$ is the reply. By Lemma~\ref{transfer}(a) every threat $q$ has $q(f)\ge a-0.67\,\eta-5\gamma$.
+
+Otherwise we are in case G and $e=vw$ is uncovered. Let $p_v\ge p_w$. Keeping the old cover, $J_F(p)-J_Y(p)$ is at least the toll $p_w$, and at least $p_w+p_v$ if no edge at $v$ is left in $Y$, since then $v$ drops out of $V_F$ as well. The second alternative contradicts \eqref{need} because $N(p)>0$. So there is an edge
+$f\in Y$ at $v$, and this is the reply. By \eqref{need} $p_v=1-p_w\ge N(p)+1.35\,\eta\ge a$, and Lemma~\ref{transfer}(b) gives $q(f)\ge q_v\ge a-0.67\,\eta-5\gamma$ for every threat $q$.
+
+In both cases $q(f)\ge N(p)+0.01\,\eta-5\gamma\ge N(q)$ by \eqref{other}. The same $f$ works for every threat $q$, whatever the best cover for $q$ is. So a legal reply preserves \eqref{inv}, and by induction \eqref{inv} holds after every round.
+
+\emph{The lead.} Omit the nonnegative terms $5H$ and $J_F$ in \eqref{inv}, take $p_v=1$ and let all other prices tend to zero. This gives $(1-1.35\,\eta)m_v-b_v\le Z$. Since $m_v+b_v\le d$,
+\[
+ (1-0.675\,\eta)(m_v-b_v)=(1-1.35\,\eta)m_v-b_v+0.675\,\eta\,(m_v+b_v)\le Z+0.675\,\eta\,d .
+\]
+It remains to check that the right side is at most $(1-0.675\,\eta)W$. Divide by $\Lambda$, insert the values of $\eta$, $K$ and $d=\xi^2\Lambda$, multiply by $\xi+11.25$ or $\xi+12$, and use $2/\Lambda\le2/7$ or $2/\Lambda\le1/3$. The two claims become
+\begin{align*}
+ \tfrac{16}3(\xi+11.25)^2+\tfrac27(\xi+11.25)+5.4\,\xi^2&\le(\xi+5.85)(10.75\,\xi+73.5)&&\text{for }\xi\ge15.45,\\
+ 11.25\,(\xi+12)^2+\tfrac13(\xi+12)+10.8\,\xi^2&\le(\xi+1.2)(22.05\,\xi+285.25)&&\text{for }\xi\ge31.
+\end{align*}
+The respective differences (right minus left) are
+$\xi^2/60+9017\xi/560-69507/280$ and $12413\xi/300-12817/10$. Both increase on the stated ranges and are positive at the left endpoints.
+
+\emph{The shorter bounds.} We now include $W=d$ and assume $d\ge2$. Let $D=(r-1)d\ge2$, so $\Lambda=\log(D+1)$. If $W=\min(d,\,\alpha\sqrt{d\Lambda}+\beta\Lambda)$ and $\beta\le c\,(c-\alpha)$, $c\ge\alpha$, then $W\le c\sqrt{d\Lambda}$. This is clear if $d\le c\sqrt{d\Lambda}$. Otherwise $\sqrt{d\Lambda}>c\Lambda$ and $\beta\Lambda\le(c-\alpha)\,c\Lambda\le(c-\alpha)\sqrt{d\Lambda}$. We may take $c=15.495$ in case G and
+$c=31.195$ in case H. For $D>600$ we have $\log(D+1)\le\log D+\frac1D\le\frac{3601}{3600}\log D$, and $c\sqrt{3601/3600}$ is less than $15.5$ or $31.2$. For $D\le600$ we have $d\le D\le225\log D$, since $\log D>\frac12$ if $D\le64$ and $\log D>4$ if $64<D\le600$. Then $W\le d\le15\sqrt{d\log D}$.
+\end{proof}
+
+\section{Maker's square root}
+
+We prove Theorem~\ref{maker}. Now the board is a finite simple graph. The position at a vertex is described by the lead $x$ and the number $t$ of free edges there. For an integer $w$ call a real function $P(x,t)$ of integers $x$ and $t\ge0$ a \emph{potential for the target $w$} if
+\begin{align}
+ &P(x,0)\le0&&\text{for }x<w,\label{pend}\\
+ &P(x+1,t)+P(x-1,t)=2\bigl(P(x,t+1)+1\bigr)&&\text{for all }x\text{ and }t\ge0,\label{pmean}\\
+ &P(x,t+2)-P(x,t)<2&&\text{for }x<w\text{ and }t\ge0.\label{pshare}
+\end{align}
+
+\begin{lemma}\label{potential}
+Let $P$ be a potential for the target $w$, and let $G$ be a finite simple graph with at least one edge and degrees $d_v$ such that $\sum_vP(0,d_v)\ge0$. Then Maker can force that at the end her lead at some vertex is at least $w$.
 \end{lemma}
 \begin{proof}
-The definition using $V_{F-e}$ shows that $N$ is superadditive.
-Thus $N(w)>0$ and $w(e)=2$. We obtain two separate bounds,
-\begin{equation}\label{two}
- V_F(w)-V_F(p)-V_F(q)=A(p)+A(q)-A(w)<2,\qquad \Delta(w)<2,
+For $t\ge1$ let $\omega(x,t)=P(x+1,t-1)-P(x,t)-1$. By \eqref{pmean}
+\begin{equation}\label{moves}
+ P(x\pm1,t-1)=P(x,t)+1\pm\omega(x,t).
 \end{equation}
-since $A(p),A(q)<1$ and $\Delta(w)=2-A(w)-N(w)$.
-Each of the five terms of \eqref{budget}, counting the entire minimum
-as one term, is superadditive and separately nonincreasing on deletion.
+Let $\Sigma$ be the sum of $P$ over the positions at all vertices, and let $\omega_v$ be the value of $\omega$ at $v$ when $t\ge1$. If at the start of a round some vertex $v$ has lead at least $w$, Maker takes a free edge at $v$ in this and all later rounds, as long as there is one. The lead there cannot fall from one round boundary to the next. Once no such edge remains she may play arbitrarily. Otherwise she takes a free edge $uv$ with the largest sum $\omega_u+\omega_v$, breaking ties in a fixed order. All weights for this comparison are taken before either move.
 
-For $ij\in F$ put $s=w_i+w_j$, $\alpha=w_i/s$ and $H_0(x)=H(x,1-x)$.
-Expanding logarithms gives
+Consider a round in which she does this and Breaker replies with an edge. We claim that $\Sigma$ grows. If the two edges are disjoint, \eqref{moves} shows that $\Sigma$ changes by $4$ plus the weight sum of Maker's edge minus the weight sum of Breaker's edge, so by at least $4$. Otherwise the edges are $uv$ and $u'v$ with $u\ne u'$, and $\omega_u\ge\omega_{u'}$. The two vertices $u$ and $u'$ contribute at least $2$. At $v$ the lead stays the same and two free edges
+disappear, so by \eqref{pshare} its contribution is larger than $-2$.
+
+Suppose that no lead is at least $w$ at the start or after any round with a reply. If the last round has a reply, then $\Sigma>0$ at the end, and this contradicts \eqref{pend}. So Maker makes a last move without a reply. Before it $\Sigma\ge0$, the two ends $u$ and $v$ of the last edge have one free edge each, and by \eqref{pend} the other vertices contribute at most $0$. Hence $P(x,1)\ge0$ for the lead $x$ at $u$ or at $v$. By \eqref{pmean} $P(x,1)=\frac12(P(x+1,0)+P(x-1,0))-1$. By \eqref{pend} this is negative if $x+1<w$. So $x+1\ge w$, and $x+1$ is the lead there after the last move.
+\end{proof}
+
+Let $S_n$ be the sum of $n$ independent random signs, each $\pm1$ with probability $\frac12$. Write $u_+=\max(u,0)$ and
+\[
+ U(n,y)=\E\,(S_n-y)_+^2 .
+\]
+
+\begin{lemma}\label{walk}
+Let $b\ge0$ be an integer and $0<c<4$. Then $P(x,t)=c\,U(t,b-x)-t$ is a potential for the target $b+1$.
+\end{lemma}
+\begin{proof}
+We have $U(0,b-x)=(x-b)_+^2=0$ for $x\le b$. Conditioning on the first sign gives $2U(t+1,y)=U(t,y-1)+U(t,y+1)$, which is \eqref{pmean}. For \eqref{pshare} it suffices that $U(t+2,y)-U(t,y)\le1$ for $y\ge0$. This difference is $\E\,\varphi(S_t-y)$ with $\varphi(u)=\frac14\bigl((u+2)_+^2-2u_+^2+(u-2)_+^2\bigr)$. The derivative of $\varphi$ is nonnegative because $u_+$ is convex, and $\varphi(u)+\varphi(-u)=\frac14((u+2)^2-2u^2+(u-2)^2)=2$. So
+$\E\,\varphi(S_t-y)\le\E\,\varphi(S_t)=1$ by symmetry.
+\end{proof}
+
+Thus the weights come from the expected squared positive excess over $b$ if the remaining edges at a vertex were decided by independent fair coin tosses. This only defines the weights. Her strategy is deterministic and explicit.
+
+\begin{lemma}\label{excess}
+If $n\ge1$ and $0\le b\le\frac25\sqrt n$ are integers, then $4\,U(n,b)>n$.
+\end{lemma}
+\begin{proof}
+By symmetry $U(n,0)=n/2$. Let $b\ge1$. Then $n\ge7$, and $n\ge25$ if $b\ge2$. Let $\varepsilon\in\{0,1\}$ have the parity of $n$. The largest probability $\mu=\max_j\P(S_n=j)$ is attained at $j=\varepsilon$. It is equal to $\binom{2k}k4^{-k}$ with $2k=n+\varepsilon$. With $\operatorname{sgn}(0)=0$, expand $S_n\operatorname{sgn}S_n$ one sign at a time. By exchangeability and conditioning on the other $n-1$ signs,
+\[
+ \E|S_n|=\tfrac n2\,\E\bigl(\operatorname{sgn}(S_{n-1}+1)-\operatorname{sgn}(S_{n-1}-1)\bigr)
+ =n\,\P(S_{n-1}\in\{0,1\})=(n+\varepsilon)\mu .
+\]
+The middle equality uses symmetry at $\pm1$, and the last follows from the binomial probabilities.
+For $a_k=(2k+\frac12)\bigl(\binom{2k}k4^{-k}\bigr)^2$, cancellation gives
+$a_{k+1}/a_k=1+1/((4k+1)(2k+2)^2)$. Thus $a_k$ increases strictly to $2/\pi$ by Stirling's formula. Hence
+\begin{equation}\label{center}
+ \bigl(n+\varepsilon+\tfrac12\bigr)\mu^2<\tfrac2\pi<\tfrac{16}{25}.
+\end{equation}
+For each parity the inner distances $b-|j|$ run through a progression of step two on each side of zero. Counting $j=0$ only once gives
+\[
+ \E\,(b-|S_n|)_+^2\le\mu\sum_{\substack{|j|<b\\ j\equiv n\ (2)}}(b-|j|)^2=\frac\mu3\,\bigl(b^3+(2-3\varepsilon)\,b\bigr).
+\]
+As $b\ge0$, symmetry gives
 \[
 \begin{aligned}
- &H(w_i,w_j)-H(p_i,p_j)-H(q_i,q_j)\\
- &\quad=s\bigl(H_0(\alpha y_i+(1-\alpha)y_j)
-              -\alpha H_0(y_i)-(1-\alpha)H_0(y_j)\bigr)\\
- &\quad\ge 2s\alpha(1-\alpha)(y_i-y_j)^2
-       \ge\min(w_i,w_j)(y_i-y_j)^2 .
+ 2U(n,b)&=\E\,(|S_n|-b)_+^2=\E\,(|S_n|-b)^2-\E\,(b-|S_n|)_+^2\\
+ &\ge n+b^2-\mu b\,\Bigl(2n+\varepsilon+\frac{b^2+2}3\Bigr).
 \end{aligned}
 \]
-Indeed $H_0(x)+2x^2$ is concave since $H_0''\le-4$, and
-$2w_iw_j/s\ge\min(w_i,w_j)$. Sum and apply the first bound in
-\eqref{two} to the entropy term, giving the energy bound in \eqref{agree}.
-
-Put $c=\min(w_u,w_v)>0$. The second bound in \eqref{two} and
-\eqref{res} give $Kc^2R_e/2<2$ at prices $w$.
-By \eqref{dir}, $|y_u-y_v|^2\le8/(Kc^2\epsilon)$. The small
-conductance cancels exactly where needed. Since $p_u+p_v=1$
-and $w_u+w_v=2$,
+As $b>0$, using the strict upper bound on $\mu$ in \eqref{center} gives $2U(n,b)>n/2+g(b)$. Thus it suffices to prove $g(b)\ge0$, where
 \[
- |p_u-q_u|=|2p_u-w_u|=|p_u w_v-p_v w_u|
-   =w_u w_v |y_u-y_v|
-   \le 2\sqrt{8/(K\epsilon)}\le\epsilon ,
+ g(b)=\frac n2+b^2-\frac45\,b\,\frac{2n+\varepsilon+(b^2+2)/3}{\sqrt{n+\varepsilon+1/2}} .
 \]
-using $w_u w_v\le2c$ and $K\epsilon^3=(40\ell)^3\ge32$.
-The other difference has the same magnitude.
+For $b=1$ note that $(2n+1+\varepsilon)^2\le4\,(n+\varepsilon+\frac12)(n+\frac35)$. So $g(1)\ge0$ follows from $(\frac n2+1)^2\ge\frac{64}{25}(n+\frac35)$, which holds for $n\ge7$. Let $b\ge2$. For real $b$ with $0<b\le\frac25\sqrt n$
+\[
+ g'(b)\le2b-\frac85\,\frac n{\sqrt{n+3/2}}\le\frac45\sqrt n-\frac85\,\frac n{\sqrt{n+3/2}}<0 ,
+\]
+so we may assume $b=\frac25\sqrt n$, $b^2=\frac{4n}{25}$. Then $g(b)\ge0$ is equivalent to
+\[
+ 0.66\,\sqrt{n^2+(\varepsilon+\tfrac12)n}\ \ge\ 0.32\,\Bigl(\frac{154}{75}\,n+\varepsilon+\frac23\Bigr).
+\]
+The root is at least $n+\frac12(\varepsilon+\frac12)-0.012$ for $n\ge25$. After squaring it suffices that $(0.75-0.012)^2\le0.024n$. So the left side is at least $0.66\,n+0.33\,\varepsilon+0.157$ and the right side at most $0.6571\,n+0.32\,\varepsilon+0.2134$, and the claim follows for $n\ge25$.
 \end{proof}
 
-\begin{proof}[Completion of the proof of Theorem~\ref{thm}]
-By \eqref{need} we may choose a normalized threat $p$ within
-$\epsilon$ of the supremum of the normalized needs. Thus
-$N(q)\le N(p)+\epsilon$ for every normalized threat $q$.
-Fix a minimizing partition at $p$ before the attack. Only this
-partition will be used to choose $f$.
+\begin{proof}[Proof of Theorem~\ref{maker}]
+Let $b=\lfloor\frac25\sqrt d\rfloor$. The function $n\mapsto U(n,b)$ is convex. Indeed, for an integer $u$ the number $\frac12((u+1)_+^2+(u-1)_+^2)-u_+^2$ is $0$, $\frac12$ or $1$ if $u$ is negative, zero or positive. So $U(n+1,b)-U(n,b)=\P(S_n>b)+\frac12\P(S_n=b)$. When $n$ grows by one, this grows by
+$\frac14\bigl(\P(S_n=b-1)-\P(S_n=b+1)\bigr)$, as one sees by conditioning on $S_n$. This is not negative, since $|b-1|\le b+1$ and $\P(S_n=j)$ decreases in $|j|$ over the $j$ of the parity of $n$.
 
-If $e$ crosses parts, suppose $p_u\ge p_v$ by symmetry. The crossing
-payment and the direct payment give $N(p)\le p_u-64\epsilon$.
-Take any surviving edge $f$ at $u$. For every such $q$,
-$q(f)\ge q_u\ge p_u-\epsilon\ge N(q)$ by \eqref{agree}.
-
-Otherwise $e\in F[C]$. By \eqref{drop} and the direct payment,
+Let $s=U(d+1,b)-U(d,b)$. By convexity $U(n,b)\ge U(d,b)+s(n-d)$ for all $n\ge0$. For $n=0$ the left side is $0$, so $s\ge U(d,b)/d>\frac14$ by Lemma~\ref{excess}. Let $d_v$ be the degrees and $|V|$ the number of vertices. Then
 \[
-       \max_{f\in F[C],\,f\ne e}p(f)\ge N(p)+62\epsilon>0 .
+ \sum_v\bigl(4U(d_v,b)-d_v\bigr)\ \ge\ |V|\,\bigl(4U(d,b)-d\bigr)+(4s-1)\Bigl(\sum_vd_v-|V|d\Bigr)\ >\ 0 .
 \]
-Thus the alternative exists. Fix a maximizing $f$ now. For any
-normalized threat $q$, form $w,y$ as in Lemma~\ref{pair}.
-The energy of $y$ on $F[C]$ at prices $p$ is at most its energy
-on $F$ at prices $w$ by termwise comparison. Apply Lemma~\ref{volt}
-to $C$ at $p$ and let $a$ be a median there. At an end $i$ of $e$
-with $p_i\ge1/2$ we have
-\[
- |y_i-1/2|=\frac{|p_i-q_i|}{2w_i}\le\epsilon,\qquad
- |a-y_i|\le2\epsilon .
-\]
-Consequently $|a-1/2|\le3\epsilon$ and, for each end $j$ of $f$,
-$\min(1,p_j)|y_j-1/2|\le4\epsilon$. If $y_j\le1/2$ then
-$q_j\ge p_j$. Otherwise
-\[
- q_j\ge\min(1,p_j)\frac{1-y_j}{y_j}
-     \ge\min(1,p_j)\bigl(1-4(y_j-1/2)\bigr)
-     \ge\min(1,p_j)-16\epsilon .
-\]
-Here the ratio is nonnegative and $2/y_j\le4$.
-Adding the two bounds and using \eqref{need} gives
-\[
- q(f)\ge\min(1,p(f))-32\epsilon
-       \ge N(p)+30\epsilon\ge N(q).
-\]
-Indeed both $1$ and $p(f)$ are at least $N(p)+62\epsilon$.
-This same $f$ works for all $q$, whatever their partitions.
-
-We have proved existence of a legal reply preserving \eqref{inv}
-whenever one is required. For instance, take the first such edge
-in any fixed order. Induction starting with Lemma~\ref{initial}
-and the vertex tests following \eqref{inv} prove the theorem.
+So $c=\sum_vd_v\big/\sum_vU(d_v,b)$ satisfies $0<c<4$. With this $c$ the potential $P$ of Lemma~\ref{walk} has $\sum_vP(0,d_v)=0$, and Lemma~\ref{potential} gives a lead of at least $b+1$.
 \end{proof}
+
+Can another potential satisfying \eqref{pend}--\eqref{pshare} give the logarithm on regular graphs?
+
+\begin{proposition}\label{limit}
+Let $d\ge1$, and let $P$ be a potential for the target $w$ with $P(0,d)\ge0$. Then $w\le\sqrt{3d/8}+2$.
+\end{proposition}
+\begin{proof}
+Let $b\ge0$ be an integer with $b<w$. We claim that $P(b-k,n)\le4\,U(n,k)-n$ for all integers $n,k\ge0$ of the same parity. We use induction on $n$. For $n=0$ this is \eqref{pend}. For $k=0$ and $n\ge2$ the right side is $n$, and by \eqref{pshare} $P(b,n)<P(b,n-2)+2\le n$. For $k\ge1$ use \eqref{pmean},
+\begin{align*}
+ P(b-k,n)&=\tfrac12\bigl(P(b-k+1,n-1)+P(b-k-1,n-1)\bigr)-1\\
+ &\le2U(n-1,k-1)+2U(n-1,k+1)-n=4U(n,k)-n .
+\end{align*}
+Now suppose $1\le b<w$ and $b$ has the parity of $d$. With $k=b$ and $n=d$ we get $4U(d,b)\ge d$. On the other hand $4b(u-b)\le u^2$ gives $16b^2(u-b)_+^2\le u^4$ for $u\ge0$, so by symmetry $U(d,b)\le\frac1{32b^2}\E S_d^4=\frac{3d^2-2d}{32b^2}$. Together $b^2<\frac38d$. Hence every integer $b\ge\sqrt{3d/8}$ of the parity of $d$ satisfies $b\ge w$, and the smallest one is less than $\sqrt{3d/8}+2$.
+\end{proof}
+
+The proof shows more. For $b\ge0$ of the parity of $d$, a potential with $P(0,d)\ge0$ for a target above $b$ requires $4U(d,b)\ge d$. Conversely, if $4U(d,b)>d$, take $c=d/U(d,b)$ in Lemma~\ref{walk} for target $b+1$.
+For $b/\sqrt d\to x\ge0$, the central limit theorem gives
+$U(d,b)/d\to\E(Z-x)_+^2$ with $Z$ standard normal. Indeed the squared excesses after scaling are uniformly integrable since $\E(S_d/\sqrt d)^4\le3$.
+The limit decreases continuously from $1/2$ to zero. Let $\beta$ solve $4\,\E(Z-\beta)_+^2=1$. Taking $b$ of the required parity within two of $(\beta\pm\epsilon)\sqrt d$ for fixed $0<\epsilon<\beta$ bounds the best target from both sides. Thus it is $(\beta+o(1))\sqrt d$. Numerically $\beta=0.405\dots$, close to the constant $\frac25$ in Theorem~\ref{maker}.
+
+\section{Large rank, and what stays open}\label{open}
+
+By Theorem~\ref{boards}(b) the error must grow to order $d$ when $r$ grows to $2^{d-1}$. That the logarithm is needed much earlier is a theorem of Beck. In our language, suppose that every vertex lies in exactly $d$ edges, every edge has exactly $r$ vertices and two edges have at most $\lambda<r$ common vertices, and put $\rho=r/\lambda$. Then Maker can finish with a lead of at least
+$\sqrt d\,\log\bigl(\rho/(1+\log\rho)\bigr)/\sqrt{2\log\rho}$ \cite[Theorem 16.4, p.~241]{beck}. For large $\rho$ this is about $\sqrt{\frac12d\log\rho}$. On the projective plane of order $q$, with the points as edges and the lines as vertices, $d=r=q+1$ and $\lambda=1$. Beck obtains the order $\sqrt{q\log q}$ there and notes that it is sharp up to a constant factor \cite[Corollary~2 and the remarks after it, pp.~243--244]{beck}. The next theorem is a case of his result, and the idea of the proof is his \cite[pp.~239--242]{beck}. The explicit constants and the proof in Lean are ours.
+
+\begin{theorem}[after Beck]\label{plane}
+\textup{(a)} Let every vertex of a nonempty finite hypergraph lie in exactly $d$ edges, let every edge have at least $r$ vertices and let two edges have at most one common vertex. If $r\ge200{,}000$ and $\log r\le d/100$, Maker can finish with a lead greater than $\frac14\sqrt{d\log r}$ at some vertex.
+
+\textup{(b)} Let $d\ge200{,}000$ be a prime. Take the points of the affine plane over the integers modulo $d$ as edges and its lines as vertices, where an edge contains the lines through the point. Maker can finish with a lead greater than $\frac14\sqrt{d\log d}$ at some vertex, and Breaker can keep every lead after every round at most $31.2\sqrt{d\log(d^2)}$.
+\end{theorem}
+\begin{proof}
+(a) Put $L=\log r$, $\varepsilon=\sqrt{L/d}\le\frac1{10}$ and $k=\bigl\lfloor\frac14\sqrt{dL}\bigr\rfloor\le\frac d{40}$. It suffices that Maker gets a lead of at least $k+1$ at some vertex after some round. From then on she takes free edges at this vertex as long as there are any, and the lead there does not fall from round to round.
+
+Give each vertex $v$ the weight $\omega_v=(1+\varepsilon)^{m_v}(1-\varepsilon)^{b_v}$ and each edge the sum of the weights of its vertices. Maker always takes a free edge of largest weight. Suppose that all leads stay at most $k$, and let $\Sigma$ be the sum of all $\omega_v$. If Maker takes $e$ and Breaker replies with $f$, then $\Sigma$ grows by $\varepsilon$ times the weight of $e$, falls by $\varepsilon$ times the weight of $f$, which is not larger, and falls by $\varepsilon^2\omega_v$ if $e$ and $f$ have a common vertex $v$. Here $\omega_v=(1+\varepsilon)^{m_v-b_v}(1-\varepsilon^2)^{b_v}\le(1+\varepsilon)^k$. A last move without a reply does not lower $\Sigma$. There are at most $|V|d/r$ edges, so at most $|V|d/(2r)$ replies. At the end $m_v+b_v=d$ and $m_v-b_v\le k$, so $b_v\ge(d-k)/2$. At the start $\Sigma=|V|$. Compare this with the end, divide by $|V|$ and use $(1+\varepsilon)^k\le e^{\varepsilon k}\le r^{1/4}$ and $(1-\varepsilon^2)^{(d-k)/2}\le e^{-0.48L}$. Then
+\[
+ 1\ \le\ (1+\varepsilon)^k\Bigl(\frac{\varepsilon^2d}{2r}+(1-\varepsilon^2)^{(d-k)/2}\Bigr)\ \le\ r^{1/4}\Bigl(\frac{\log r}{2r}+r^{-0.48}\Bigr)\ <\ \frac1{10},
+\]
+a contradiction.
+
+(b) Every line has $d$ points, every point lies on $d+1$ lines, and two points lie on one common line. So Maker's bound is (a) with $r=d$, and Breaker's bound is Theorem~\ref{boards}(a) for rank $d+1$.
+\end{proof}
+
+So the logarithm in Theorem~\ref{boards}(a) cannot be dropped. If every edge in Theorem~\ref{plane}(a) has exactly $r$ vertices and $r\ge d^c$ for a fixed $c>0$, the two bounds have the same order. For fixed $r$ they do not. If no two edges have the same vertices, then $\lambda\le r-1$, and Beck's lower bound has order $\sqrt d$, while the upper bound has order $\sqrt{d\log d}$.
+
+\emph{Is the logarithm needed on graphs?} As far as we know this is open. On nonempty finite simple $d$-regular graphs with $d\ge2$ the largest final lead Maker can force is greater than $\frac25\sqrt d$ and at most $15.5\sqrt{d\log d}$. There is a gap even for complete graphs \cite[pp.~231--233]{beck}. On graphs $r=2$, and the weights above give only the order $\sqrt d$. Our proof for Breaker pays for $\log(4N^{2\varrho_j})$ at scale $j$ by Lemma~\ref{region}. For simple graphs $N=d+1$. Chen, Chen and Yang also incur a logarithm when initializing their risk vector \cite[p.~7]{ccy}. For Maker, Proposition~\ref{limit} rules out a larger order only for potentials satisfying \eqref{pend}--\eqref{pshare} with $P(0,d)\ge0$. Other strategies, including other sums of vertex functions, remain possible.
+
+\emph{An efficient strategy for Breaker.} Maker's strategy is easy to compute. The proof for Breaker gives no fast way to find his reply, because it chooses a nearly
+extreme threat and a best cover.
+
+\section{Infinite graphs}\label{infinite}
+
+Let $G$ be a simple graph with any number of vertices, all of degree at most $d$, where $d\ge2$. Gy\H orffy counts edges \lq\lq at the end of the game\rq\rq{} and does not say what this means on an infinite graph \cite[pp.~3, 6]{special}. We treat two endings. A \emph{short play} stops after one round for each natural number, even if edges are still free. A \emph{full play} goes on from there, with Maker to move first after every limit, until no edge is free, as in \cite[p.~1]{ordinal}. The step from finite to infinite graphs is a compactness argument. For pairing strategies this is standard \cite[pp.~3--4]{pairing}.
+
+\begin{theorem}\label{inf}
+\textup{(a)} Breaker has a strategy that keeps Maker's lead at every vertex after every round of a full play at most $w(d)$.
+
+\textup{(b)} If $G$ is $d$-regular, then with this strategy Maker never has more than $d/2+7.75\sqrt{d\log d}$ edges at a vertex, and after a full play Breaker has at least $d/2-7.75\sqrt{d\log d}$ edges at every vertex.
+
+\textup{(c)} If $G$ is $d$-regular and countably infinite, Breaker has a strategy with which every short play uses up all edges and leaves him at least $(d-w(d))/2-1\ge d/2-8\sqrt{d\log d}$ edges at every vertex.
+
+\textup{(d)} Short plays can cost him an edge. On infinitely many disjoint copies of $K_4$ he can guarantee one edge at every vertex in full plays, but not in short plays.
+\end{theorem}
+\begin{proof}
+A position consists of the edges that each player has, with Maker to move. For a finite set $S$ of vertices the \emph{$S$-game} uses only the finitely many edges that meet $S$. Maker takes a free edge, Breaker takes one or passes, and he must keep the lead on $S$ at most $w(d)$ now and after every round. Call a position \emph{safe} if he wins the $S$-game for every finite $S$. The start is safe by Theorem~\ref{graphs}(a) for the finite graph of the edges that meet $S$. (i)~If he wins the $S$-game, he still wins it after some free edges are given to him: he plays as before and passes when a reply is already his. (ii)~If $S\subseteq T$ and he wins the $T$-game, he wins the $S$-game: he passes when a reply misses $S$.
+
+(a) Let Maker take $e$ in a safe position. Let $R_S$ be the set of replies, free edges or the pass, after which he wins the $S$-game. It is not empty, as the pass serves if $e$ misses $S$. By (ii) $R_T\subseteq R_S$ for $S\subseteq T$. If the pass lies in every $R_S$, then by (i) so does every free edge, and he takes any, if there is one. Otherwise the pass is not in $R_{S_0}$ for some $S_0$. An edge that misses $S_0$ acts there like the pass, so $R_{S_0}$ consists of some of the finitely many edges that meet $S_0$. Choose $T\supseteq S_0$ with $|R_T|$ least. For every $S$ the set $R_{S\cup T}\subseteq R_T$ is not smaller, so $R_T=R_{S\cup T}\subseteq R_S$. Hence any reply in $R_T$ keeps the position safe. At a limit both players keep what they have. The finitely many edges that meet $S$ do not change from some earlier round on, so the limit position is safe too. Take $S=\{v\}$.
+
+(b) Use $m_v-b_v\le w(d)\le15.5\sqrt{d\log d}$ and $m_v+b_v\le d$. After a full play $m_v+b_v=d$.
+
+(c) Breaker keeps a finite set $I$ of Maker's edges that he ignores, no two with a common vertex. He imagines a safe position that agrees with the real one outside $I$ and in which Maker has no edge of $I$. If Maker's new edge shares no vertex with an edge of $I$, he adds it to $I$ and takes the first free edge in a fixed enumeration. Otherwise he takes the imagined reply from (a), or any free edge if this is the pass or lies in $I$. By (i) all edges he really takes may be given to him in the imagined position. At each vertex at most one edge lies in $I$, so the real lead is at most $w(d)+2$. Only finitely many edges share a vertex with $I$. So Maker has to enlarge $I$ again and again, he takes the first free edge infinitely often, and no edge stays free. Now $m_v+b_v=d$ gives the first bound. The second follows from $w(d)\le15.5\sqrt{d\log d}$ if $d\ge8$, when $\sqrt{d\log d}\ge4$, and from $w(d)\le d$ if $d\le7$.
+
+(d) Let $u,v,x,y$ be the vertices of a copy. In full plays Breaker answers in the same copy, first $uv$ by $ux$, then within the pairs $\{vx,vy\}$ and $\{yu,yx\}$. In short plays Maker opens an untouched copy with $uv$ as long as he answers in the same copy. If he always does, his one edge in a copy misses two vertices. If once he does not, she takes $ux$ there. He must take $uy$, or she does and has all edges at $u$. She takes $vx$ and then $vy$ or $xy$, and has all edges at $v$ or at $x$.
+\end{proof}
+
+The bound for Maker in (b) holds for both endings. After a short play on an uncountable regular graph some vertex has no taken edge, so nothing like (c) holds there. The proof of (a) also works for Theorem~\ref{boards}(a) on infinite hypergraphs and, with marked edges, gives the lower bounds in Corollary~\ref{minimum} after full plays.
+
+Theorem~\ref{maker} and the lower bound in Theorem~\ref{graphs}(b) fail on the infinite $d$-regular tree for $d\ge25$. Root the tree and pair up the edges from each vertex to its children, with at most one left over, as Gy\H orffy does \cite[p.~6, after Balogh]{special}. Breaker answers within the pairs. Then after every round the lead is at most $2$ and Maker has at most $d/2+1\le d/2+\frac15\sqrt d$ edges at every vertex.
 
 \section{Formal verification}\label{lean}
 
-Theorem~\ref{thm} and all parts of Corollary~\ref{regular} have been proved
-in the proof assistant Lean, in version 4.34.1 with the library Mathlib at
-commit \texttt{d13f23b723b8} (its tag \texttt{v4.34.1}). The project is in the folder \texttt{lean}
-that accompanies this paper. The file \texttt{Statement.lean} defines the
-game and states the results in full. A reader who trusts Lean needs to
-compare only that file with Section~1. The proof uses the three standard
-axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
-and no others. Lean has not checked the wording of the proofs above, the
-history in Section~1 or the numerical comparisons there at $\log d=48$ and
-with $3d/4$ and $2d/3$.
+Theorems~\ref{graphs}, \ref{boards} and~\ref{maker}, Corollary~\ref{minimum}, the finite case of Conjecture~5 for $d\ge2$ with $c=7.75$, Proposition~\ref{limit} and Theorems~\ref{plane} and~\ref{inf} have been proved in the proof assistant Lean,
+version 4.34.1, with the library Mathlib at commit \texttt{d13f23b723b8} (its tag \texttt{v4.34.1}). The project is in the folder
+\texttt{lean} that accompanies this paper. The file \texttt{Statement.lean} defines the finite game and states the results about it in full, except Theorem~\ref{plane}, which is in \texttt{CoverStatement.lean}. There an edge is called a label. In the folder \texttt{Infinite} the files \texttt{Strategy} and \texttt{FullPlay} define short and full plays, and \texttt{InfiniteGraph}, \texttt{FreeEdges} and \texttt{FullPlay} state Theorem~\ref{inf}. A
+reader who trusts Lean needs to compare only these definitions and statements with those above. Only
+the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} are used. Lean has not checked the wording
+of the proofs above, the history, the comparisons in Section~1, the remark after Proposition~\ref{limit}, Section~\ref{open} apart from Theorem~\ref{plane}, or the two paragraphs after the proof of Theorem~\ref{inf}.
 
-The table lists the declarations. The first four are in
-\texttt{Statement.lean} in the namespace \texttt{DegreeGame}, the others in
-the folder \texttt{Half} in the namespace \texttt{Half}.
+The table has the names in the two statement files, then those in \texttt{Infinite} and \texttt{Half}.
 \begin{center}
 \small
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{0.93}
 \begin{tabular}{@{}ll@{}}
 \hline
 In this paper & In Lean\\
 \hline
-Theorem~\ref{thm} & \texttt{maximum\_degree}\\
-Corollary~\ref{regular}, bounds on $D(G)$ & \texttt{regular\_graphs}\\
-Corollary~\ref{regular}, uniform limit & \texttt{uniform\_limit}\\
-Corollary~\ref{regular}, minimum degree & \texttt{minimum\_degree}\\
+Theorem~\ref{graphs} & \texttt{graph\_lead}, \texttt{graphBound\_le}, \texttt{regular\_graphs}\\
+Theorem~\ref{boards} & \texttt{board\_lead}, \texttt{boardBound\_le}, \texttt{large\_rank}\\
+Theorem~\ref{maker} & \texttt{maker\_lead}\\
+Corollary~\ref{minimum}, the conjecture & \texttt{graph\_score}, \texttt{board\_score}, \texttt{score\_half}, \texttt{conjecture\_five}\\
+Proposition~\ref{limit} & \texttt{potential\_limit}\\
+Theorem~\ref{plane} & \texttt{log\_rank}, \texttt{plane\_sharp}, \texttt{affine\_plane}, \texttt{few\_common}, \texttt{lead\_at\_end}\\
 \hline
-Section 2, range $\log d\le47$ & \texttt{Par.trivial\_range}\\
-Section 2, bound with $70d^{3/4}\ell^2$ & \texttt{Par.side\_range}\\
-Lemma~\ref{cost} & \texttt{Par.growth}, \texttt{Par.price}, \texttt{Par.price\_sum}\\
-Lemma~\ref{electrical} with \eqref{dir} & \texttt{electrical}\\
-Lemma~\ref{initial}, minimum & \texttt{Rows.part\_min}, \texttt{Rows.optimal}\\
-Lemma~\ref{initial}, properties of $J_F$ & \texttt{Rows.J\_nn}, \texttt{Rows.J\_plus}, \texttt{Rows.J\_scale}, \texttt{Rows.J\_erase}\\
-Lemma~\ref{initial}, properties of $V_F$ & \texttt{large\_boards}, with \texttt{Rows.J\_upper}\\
-Lemma~\ref{cuts} & \texttt{Rows.cuts}, with \texttt{Rows.stable}\\
-Lemma~\ref{accuracy}, bounds on $z_1$ & \texttt{Rows.every\_minimizer}\\
-Lemma~\ref{accuracy}, drop on deletion & \texttt{Rows.accuracy}\\
-Lemma~\ref{volt} & \texttt{point}, \texttt{voltage}\\
-Lemma~\ref{pair} & \texttt{Budget.two}, \texttt{Budget.agree}\\
-Choice of the reply & \texttt{transfer}, \texttt{Budget.respond}\\
-Induction over the game & \texttt{strategy}, \texttt{one\_half}$^{*}$\\
+Theorem~\ref{inf}(a), (b) & \texttt{infinite\_lead}, \texttt{full\_lead}, \texttt{full\_score}\\
+Theorem~\ref{inf}(c), (d) & \texttt{infinite\_score}, \texttt{infinite\_conjecture}, \texttt{full\_copies}, \texttt{free\_edges}\\
 \hline
-\multicolumn{2}{@{}l@{}}{\footnotesize $^{*}$ \texttt{one\_half} is outside the namespace \texttt{Half}.}
+Lemma~\ref{region} & \texttt{Dep.exists\_min}, \texttt{Dep.L\_nn}, \texttt{Dep.L\_scale}, \texttt{Dep.L\_plus}, \texttt{Dep.L\_upper}\\
+Lemma~\ref{tilt} & \texttt{Dep.simplex}, \texttt{Dep.tilt}\\
+Lemma~\ref{scales} & \texttt{Scale.caps}, \texttt{Scale.entropy}, \texttt{Scale.terminal}, \texttt{Scale.hgap}\\
+Lemma~\ref{shape} & \texttt{J\_nn}, \texttt{J\_scale}, \texttt{J\_plus}, \texttt{J\_sub}, \texttt{J\_bound}\\
+Lemma~\ref{replace} & \texttt{restrict}, \texttt{stable}, \texttt{Stable.step}, \texttt{first\_ball}\\
+Lemma~\ref{heavy} & \texttt{amplify}, \texttt{Stable.heavy}, \texttt{Stable.chain}\\
+Lemma~\ref{deletion} & \texttt{Chain.predict}, \texttt{Stable.drop}, \texttt{deletion}, \texttt{accuracy}\\
+Lemma~\ref{transfer} & \texttt{Chain.compare}, \texttt{Stable.transfer}, \texttt{endpoint}\\
+Section 7 & \texttt{alternative}, \texttt{respond}, \texttt{run}, \texttt{win}\\
+Lemma~\ref{potential} & \texttt{Test.rise}, \texttt{Test.lone}, \texttt{Test.force}\\
+Lemma~\ref{walk} & \texttt{Walk.shared}, \texttt{Walk.test}\\
+Lemma~\ref{excess}, Theorem~\ref{maker} & \texttt{Walk.excess}, \texttt{Walk.supporting}, \texttt{Walk.average\_lower}\\
+\hline
 \end{tabular}
 \end{center}
 
-Some lemmas have a different form in Lean, sufficient for the theorem.
-Concavity is stated as superadditivity together with homogeneity.
-Lemma~\ref{electrical} and \eqref{dir} are combined into the inequality
-\[
- c_e^2(y_u-y_v)^2\le2\bigl(B_F(p)-B_{F-e}(p)\bigr)\mathcal E_{F,p}(y)
- \qquad\text{for every }y,
-\]
-which does not mention resistance. The drop in Lemma~\ref{accuracy} is
-proved for one fixed minimizing partition, while the bounds on $z_1$ are
-proved for all of them. Lemma~\ref{volt} is proved for every part of at most
-$D_{m+1}$ vertices with the three cut bounds of Lemma~\ref{cuts}. The declaration \texttt{voltage}
-assumes the energy bound on all of $F$ and gives a suitable $a$, namely a
-median. The restriction to $F[C]$ is in \texttt{point}.
-
-The Lean proof takes another way in the following places.
-\begin{itemize}
-\setlength{\itemsep}{2pt}
-\item \emph{Lemma~\ref{electrical}, near-minimizers instead of compactness.}
-Lean never shows that the minimum of \eqref{gram} is attained. It defines
-$B_F$ as an infimum, takes choices whose cost is within $\theta^4$ of it and
-lets $\theta\to0$. In place of an order of the vertices it uses numbers
-$\alpha_i$ with $\sum_{i\in S}\alpha_i\ge-\log\det Q_S$ for every vertex set
-$S$, where $Q_S$ is the Gram matrix on $S$. The values $-\log\lambda_i$ of
-any order satisfy this. Adding vertices by decreasing price then replaces
-the integral over layers.
-\item \emph{Lemmas~\ref{initial} and~\ref{accuracy}, finite projection.}
-Lean replaces all ratios and terminal values at once by the nearest points
-of the intervals in \eqref{window}. A finite inequality shows that the cost
-does not rise and that it falls strictly if a value in use changes. This
-gives \eqref{window} for every minimizer without derivatives or a separate
-treatment of tied maxima. It also gives the minimum in
-Lemma~\ref{initial}, since only a compact box remains.
-\item \emph{Lemma~\ref{initial}, start.} The bound on $V_F$ uses
-$\tau_v=p_v$ as in \eqref{fresh}, not $\tau_v=|p|/|V|$. The largest depth
-is $M=|V|$, and empty parts of cost zero are allowed.
-\item \emph{Reply.} Inside a part Lean takes some $f$ with
-$p(f)>N(p)+61\epsilon$, not a maximizing one.
-\item \emph{Corollary~\ref{regular}, minimum degree.} Each edge at $v$
-beyond the chosen $d$ gets its own new vertex.
-\end{itemize}
+The Lean proof follows the text closely. Some differences are worth noting. The claim in the proof of
+Lemma~\ref{tilt} is proved by induction over components. In a cover each set occurs once, with its best depth. Extra copies cannot improve the cost since they do not change coverage and cost at least zero. The potential used in Lemma~\ref{walk} is extended by floors to real leads in Lean. Lemma~\ref{excess} is derived from the recurrence for $U$ and not from the distribution of $S_n$. Limit positions are unions of chains of earlier ones, which covers all ordinals. In Theorem~\ref{inf}(d) the copies of $K_4$ are countably many, and the two bounds in (c) are proved separately. \texttt{CoverStatement.lean} also has further bounds.
 
 \paragraph{Acknowledgements.}
-OpenAI's GPT-6.3 Astra found and wrote the proof. Anthropic's Claude
-Opus 5.6 checked an earlier version with a weaker bound, suggested the
-shorter first radius and the step to minimum degree, and read this version
-line by line. The author ran the project and takes responsibility for the
-paper. It has not yet been refereed by a
-mathematician. The Lean proof was written by the same two AI models. GPT-6.3
-Astra wrote the main part, and Claude Opus 5.6 wrote the files on
-Lemmas~\ref{cost} and~\ref{electrical} and on the entropy function $H$ and
-prepared the statement file.
+OpenAI's GPT-6.3 Astra found and wrote the proof of version~1. Anthropic's Claude Opus 5.6 checked it, wrote parts of its Lean proof and
+prepared its statement file. For this version GPT-6.3 Astra found and formalised the results. Claude Opus 5.6 merged them, prepared the statement file and wrote the paper, with a new
+proof of Lemma~\ref{excess}. Claude also wrote Section~\ref{infinite} and its Lean proof. Claude Fable 5.2 attacked the proof, found no error in it, pointed out Beck's Theorem 16.4 and wrote the Lean proof of Theorem~\ref{plane}. Sri Nesan ran the project and takes responsibility for the paper. It has not
+yet been refereed by a mathematician.
 
-\small
+\footnotesize
 \raggedright
+\enlargethispage{3\baselineskip}
 \begin{thebibliography}{9}
-\setlength{\itemsep}{2pt}
+\setlength{\itemsep}{0pt}
 \bibitem{akss} N. Alon, M. Krivelevich, J. Spencer and T. Szab\'o,
 Discrepancy games, \href{https://doi.org/10.37236/1948}{\emph{Electron. J. Combin.}
-12 (2005), R51}, Theorem 1.
+12 (2005), R51}, Theorem 1 and Section 3.
 \bibitem{beck} J. Beck, \emph{Combinatorial Games: Tic-Tac-Toe Theory},
-Cambridge University Press, 2008, pp.~231, 234, 244.
+Cambridge University Press, 2008, pp.~231--235, 239--244.
+\bibitem{ordinal} N. Bowler, F. Gut, A. Jo\'o and M. Pitz, Maker--Breaker games on
+$K_{\omega_1}$ and $K_{\omega,\omega_1}$, \emph{J. Symb. Log.} 88 (2023), 697--703,
+\href{https://arxiv.org/pdf/2201.08681v2}{arXiv:2201.08681v2}, p.~1.
 \bibitem{ccy} K. Chen, X. Chen and H. Yang, A one-third bound for the
 Maker--Breaker degree game,
-\href{https://arxiv.org/pdf/2608.20644}{arXiv:2608.20644v1},
-21 August 2026, pp.~1, 2.
-\bibitem{fallat} S. Fallat, Oppenheim's determinantal inequality for
-certain P-matrices, \href{https://w7.cms.math.ca/Events/winter09/abs/pdf/mts-sf.pdf}{CMS Winter Meeting abstract},
-2009, p.~1.
+\href{https://arxiv.org/pdf/2608.20644v1}{arXiv:2608.20644v1},
+21 August 2026, pp.~1--4, 6--7.
 \bibitem{special} L. Gy\H orffy, Degree game for special regular graphs,
-\href{https://arxiv.org/pdf/2608.11007}{arXiv:2608.11007v1},
-11 August 2026, pp.~2, 5.
+\href{https://arxiv.org/pdf/2608.11007v1}{arXiv:2608.11007v1},
+11 August 2026, pp.~2--3, 5--6.
 \bibitem{picker} L. Gy\H orffy, Chooser-Picker degree games for regular graphs,
-\href{https://arxiv.org/pdf/2608.11035}{arXiv:2608.11035v1},
+\href{https://arxiv.org/pdf/2608.11035v1}{arXiv:2608.11035v1},
 11 August 2026, pp.~2, 4.
-\bibitem{lp} D. A. Levin and Y. Peres, with contributions by E. L. Wilmer,
-\href{https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf}{\emph{Markov Chains and Mixing Times}},
-second edition, 2017, pp.~126--127, 183--185.
+\bibitem{pairing} P. Mukkamala and D. P\'alv\"olgyi, Almost optimal pairing strategy for
+Tic-Tac-Toe with numerous directions,
+\href{https://arxiv.org/pdf/1005.5469}{arXiv:1005.5469}, pp.~3--4.
 \end{thebibliography}
 \end{document}

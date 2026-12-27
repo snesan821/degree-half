@@ -1,5 +1,5 @@
 name = "half"
-defaultTargets = ["Half", "Statement"]
+defaultTargets = ["Half", "Statement", "CoverStatement", "Infinite"]
 
 [[require]]
 name = "mathlib"
@@ -11,3 +11,9 @@ name = "Half"
 
 [[lean_lib]]
 name = "Statement"
+
+[[lean_lib]]
+name = "CoverStatement"
+
+[[lean_lib]]
+name = "Infinite"

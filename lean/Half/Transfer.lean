@@ -1,87 +1,83 @@
-import Half.Agreement
-namespace Half
+import Half.Compare
+
+/-! Lemma 12 (a) of the paper: a label that is expensive at one test is expensive at another. -/
+
+namespace Half.Root.Scale
 open Finset
 noncomputable section
+variable {V E : Type} [Fintype V] [DecidableEq V] {m : ℕ} {u : Scale}
+  {X : Dep V} {p q : V → ℝ} {C : Finset V} {H : E → Finset V} {e f : E} {F : Finset E}
 
-abbrev Region (V : Type) := Finset (Sym2 V) → (V → ℝ) → Finset V → Prop
-variable {V : Type} {p q : V → ℝ} {u v : V} {ε : ℝ}
+def mix (p q : V → ℝ) := p + (1/100:ℝ) • q
+def gap (u : Scale) (X : Dep V) (p q : V → ℝ) :=
+  100 * (u.Pool X univ (mix p q) - u.Pool X univ p) - u.Pool X univ q
 
-def Inside (C : Finset V) (e : Sym2 V) := ∀ i ∈ e, i ∈ C
+omit [Fintype V] [DecidableEq V] in
+lemma mixing (hp : Pos p) (hq : Pos q) : Pos (mix p q) :=
+  hp.plus (hq.scale (by norm_num))
 
-def Flat (ε : ℝ) (F : Finset (Sym2 V)) (p : V → ℝ) (C : Finset V) :=
-  ∀ y : V → ℝ, energy F p y ≤ 2 / ε →
-    ∃ a : ℝ, ∀ i ∈ C, min 1 (p i) * |y i - a| ≤ ε
+lemma witness (u : Scale) (X : Dep V) (hp : Pos p) (hq : Pos q) :
+    ∃ z, u.Fit X univ (mix p q) z ∧ u.billZ univ q z - u.Pool X univ q ≤ u.gap X p q := by
+  obtain ⟨z,h,k⟩ := u.fresh X univ (mixing hp hq)
+  rw [mix,billZ_plus,billZ_scale] at k
+  have l : u.Pool X univ p ≤ u.billZ univ p z := h.lower hp
+  exact ⟨z,h,by unfold gap mix; linarith⟩
 
-lemma lower_energy (hq : Pos q) (F : Finset (Sym2 V)) (y : V → ℝ) :
-    energy F p y ≤ energy F (p+q) y := by
-  refine sum_le_sum fun e _ => ?_
-  induction e using Sym2.inductionOn with
-  | _ i j =>
-    exact mul_le_mul_of_nonneg_right
-      (min_le_min (le_add_of_nonneg_right (hq i).le) (le_add_of_nonneg_right (hq j).le))
-      (sq_nonneg (y i - y j))
+lemma gap_nn (u : Scale) (X : Dep V) (hp : Pos p) (hq : Pos q) : 0 ≤ u.gap X p q := by
+  obtain ⟨z,h,k⟩ := u.witness X hp hq
+  exact (sub_nonneg.mpr (h.lower hq)).trans k
 
-private lemma anchor (hp : 1/2 ≤ p u) (hq : Pos q) (he : 0 < ε) (ha : |p u - q u| ≤ ε)
-    {a : ℝ} (h : min 1 (p u) * |share p q u - a| ≤ ε) : |a - 1/2| ≤ 3 * ε := by
-  have h1 : |share p q u - 1/2| ≤ ε := by
-    have hq' := hq u
-    have he' : 1 ≤ 2 * (p u + q u) := by linarith
-    have eq : share p q u - 1/2 = (p u - q u) / (2*(p u+q u)) := by
-      unfold share
-      have : 0 < p u + q u := by linarith
-      field_simp
-      ring
-    rw [eq, abs_div, abs_of_pos (by linarith : 0 < 2 * (p u + q u)), div_le_iff₀ (by linarith)]
-    exact ha.trans (le_mul_of_one_le_right he.le he')
-  have h2 := mul_le_mul_of_nonneg_right (le_min (by norm_num : (1:ℝ)/2 ≤ 1) hp)
-    (abs_nonneg (share p q u - a))
-  linarith [abs_sub_le a (share p q u) (1/2), abs_sub_comm a (share p q u)]
-
-private lemma clip (hp : Pos p) (hq : Pos q) (he : 0 < ε) {a : ℝ} (ha : |a - 1/2| ≤ 3*ε)
-    (i : V) (h : min 1 (p i) * |share p q i - a| ≤ ε) : min 1 (p i) - 16*ε ≤ q i := by
-  let m := min 1 (p i)
-  have hm : 0 ≤ m := le_min zero_le_one (hp i).le
-  have hm1 : m ≤ 1 := min_le_left _ _
-  have hmp : m ≤ p i := min_le_right _ _
-  have hs : m * (share p q i - 1/2) ≤ 4*ε := by
-    have h1 := mul_le_mul_of_nonneg_left (le_abs_self (share p q i - a)) hm
-    have h2 := mul_le_mul_of_nonneg_left ((le_abs_self _).trans ha) hm
-    change m * _ ≤ ε at h
-    linarith [mul_le_mul_of_nonneg_right hm1 he.le]
-  change m - 16*ε ≤ q i
-  rcases le_total (p i) (q i) with k|k
-  · linarith
-  have s := add_pos (hp i) (hq i)
-  have eq : 2 * (p i + q i) * (m * (share p q i - 1/2)) = m * (p i - q i) := by
-    unfold share
+lemma unclip {P Q b : ℝ} (q : 0 < Q) (l : b ≤ P) (lt : Q < b) :
+    b-Q ≤ (101/100)^2*b*(100/101 - min 1 (Q/(P+1/100*Q))) := by
+  have bp := q.trans lt
+  have r := div_le_div_of_nonneg_left q.le
+    (by positivity : 0 < b+1/100*Q) (add_le_add_left l (1/100*Q))
+  apply le_trans _ (mul_le_mul_of_nonneg_left
+    (sub_le_sub_left ((min_le_right ..).trans r) _) (by positivity : 0 ≤ (101/100:ℝ)^2*b))
+  have eq : 100/101 - Q/(b+1/100*Q) = (100/101)*(b-Q)/(b+1/100*Q) := by
     field_simp
     ring
-  have b := mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 2*(p i+q i))
-  rw [eq] at b
-  apply le_of_mul_le_mul_left _ (hp i)
-  linarith [mul_le_mul_of_nonneg_left k he.le, mul_le_mul_of_nonneg_right hmp (hq i).le]
+  rw [eq,← mul_div_assoc,le_div_iff₀ (by positivity)]
+  nlinarith [sq_nonneg (b-Q)]
 
-lemma transfer {C : Finset V} {F : Finset (Sym2 V)} {f : Sym2 V}
-    (flat : Flat ε F p C) (he : 0 < ε) (hp : Pos p) (hq : Pos q)
-    (hn : p u + p v = 1) (hu : u ∈ C) (hv : v ∈ C) (hf : Inside C f)
-    (en : energy F (p+q) (share p q) ≤ 2 / ε) (au : |p u - q u| ≤ ε)
-    (av : |p v - q v| ≤ ε) : min 1 (pe p f) - 32*ε ≤ pe q f := by
-  obtain ⟨a,ha⟩ := flat _ ((lower_energy (p:=p) hq _ _).trans en)
-  have close : |a - 1/2| ≤ 3*ε := by
-    rcases le_total (1/2) (p u) with h|h
-    · exact anchor h hq he au (ha u hu)
-    · exact anchor (by linarith : 1/2 ≤ p v) hq he av (ha v hv)
-  induction f using Sym2.inductionOn with
-  | _ i j =>
-    have hi := clip hp hq he close i (ha i (hf i (by simp)))
-    have hj := clip hp hq he close j (ha j (hf j (by simp)))
-    have h : min 1 (p i + p j) ≤ min 1 (p i) + min 1 (p j) := by
-      have := hp i
-      have := hp j
-      simp only [min_le_iff]
-      grind
-    simp only [pe_mk]
+/-- One response label found at p works at any other normalized price q. -/
+lemma Stable.transfer (st : u.Stable H X F C m p) (hh : Allow u X C m)
+    (b : Bounded u X) (edges : Local X H F) (hp : Pos p) (hq : Pos q)
+    (he : e ∈ internal H F C) (hf : f ∈ internal H F C)
+    (ep : price H p e = 1) (eq : price H q e = 1)
+    {a : ℝ} (pos : 0 < a) (one : a ≤ 1) (af : a ≤ price H p f) :
+    a - 67/100*u.η - 5*u.gap X p q ≤ price H q f := by
+  have nn := u.gap_nn X hp hq
+  rcases le_or_gt a (price H q f) with h|lt
+  · linarith [u.pos]
+  have en : (H e).Nonempty := by
+    by_contra! r
+    simp [price,r] at ep
+  have fn : (H f).Nonempty := by
+    by_contra! r
+    simp [price,r] at af
     linarith
+  obtain ⟨Y,y⟩ := st.chain hh b edges hp he en
+  obtain ⟨Z,z⟩ := st.chain hh b edges hp hf fn
+  obtain ⟨w,fit,l⟩ := u.witness X hp hq
+  have le (i : V) : p i ≤ mix p q i := by
+    simp only [mix,Pi.add_apply,Pi.smul_apply,smul_eq_mul]
+    linarith [hq i]
+  have l1 := y.compare (u:=u) fit hq (mixing hp hq) le pos.le one (one.trans_eq ep.symm)
+  have l2 := z.compare (u:=u) fit hq (mixing hp hq) le pos.le one af
+  have anchor : ratio q (mix p q) (H e) = 100/101 := by
+    change min 1 (price H q e / price H (mix p q) e) = _
+    rw [mix,price_plus,price_scale,ep,eq]
+    norm_num
+  rw [anchor,abs_sub_comm] at l1
+  have ac := mul_le_mul_of_nonneg_left (neg_le_abs (ratio q (mix p q) C - 100/101)) pos.le
+  have bc := mul_le_mul_of_nonneg_left (neg_le_abs
+    (ratio q (mix p q) (H f) - ratio q (mix p q) C)) pos.le
+  have h : a-price H q f ≤ (101/100)^2*a*(100/101 - ratio q (mix p q) (H f)) := by
+    change _ ≤ _ * (100/101 - min 1 (price H q f / price H (mix p q) f))
+    rw [mix,price_plus,price_scale]
+    exact unclip (hq.total fn) af lt
+  linarith only [h,l1,l2,ac,bc,l,nn,u.pos]
 
 end
-end Half
+end Half.Root.Scale

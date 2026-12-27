@@ -1,56 +1,88 @@
-import Half.Minimum
+import Half.Value
 
-open Half Finset
+/-! Tests on empty boards, empty edges, a single edge, a triangle and parallel edges. -/
 
-/-- Re-state the full target independently of the bound abbreviation. -/
-example (d : ℕ) (hd : 2 ≤ d) (V : Type) [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (h : ∀ v, G.degree v ≤ d) :
-    Holds (2800 * (d:ℝ)^((3:ℝ)/4) * Real.log d) G.edgeFinset ∅ ∅ :=
-  one_half d hd V G h
+namespace Half.Checks
+open Finset
 
-namespace GameChecks
+def lead (H : E → Finset V) [DecidableEq V] (w : ℤ) (_F M B : Finset E) : Prop :=
+  ∀ v, (degree H M v : ℤ) - degree H B v ≤ w
 
-abbrev Edge := Sym2 (Fin 3)
-abbrev ab : Edge := s(0,1)
-abbrev bc : Edge := s(1,2)
-abbrev ac : Edge := s(0,2)
+variable {V E : Type} [DecidableEq V] [DecidableEq E]
 
-lemma last {M B : Finset Edge} {e : Edge} {w : ℝ} (h : Holds w {e} M B) :
-    Safe w (insert e M) B := by
-  have step {F : Finset Edge} (k : Holds w F M B) (he : e ∈ F) :
-      ∃ D, Reply (F.erase e) D ∧ Holds w ((F.erase e) \ D) (insert e M) (B ∪ D) := by
+/-- A last move by Maker is not answered. -/
+lemma last {C : Finset E → Finset E → Finset E → Prop} {e : E} {M B : Finset E}
+    (h : Keeps C {e} M B) : C ∅ (insert e M) B := by
+  cases h with
+  | intro _ R legal later =>
+    have r : R e = ∅ := by simpa [Reply] using legal e (mem_singleton_self e)
+    have k := later e (mem_singleton_self e)
+    simp only [r, erase_singleton, sdiff_empty, union_empty] at k
     cases k with
-    | done => simp at he
-    | play _ _ R legal again => exact ⟨_,legal e he,again e he⟩
-  obtain ⟨D,hD,k⟩ := step h (mem_singleton_self _)
-  have : D = ∅ := by simpa [Reply] using hD
-  simp only [this,union_empty,erase_singleton,sdiff_empty] at k
-  cases k with
-  | done ok => exact ok
-  | play ne => simp at ne
+    | intro now => exact now
 
-example : ¬ Holds 0 {ab} ∅ ∅ := by
+/-- One edge gives Maker a lead of one. -/
+def edge (_ : Unit) : Finset (Fin 2) := {0, 1}
+
+example : ¬ Keeps (lead edge 0) {()} ∅ ∅ := by
   intro h
-  have k := last h 0
-  norm_num [taken,ab,Sym2.mem_iff] at k
+  exact absurd (last h 0) (by decide)
 
-example : Reply (({ab,bc,ac} : Finset Edge).erase ab) {bc} :=
-  Or.inr ⟨bc,by decide,rfl⟩
+/-- Breaker must reply while a label is free. -/
+example : ¬ Reply ({0, 1} : Finset (Fin 2)) ∅ := by simp [Reply]
 
-example : (({ab,bc,ac} : Finset Edge).erase ab) \ {bc} = {ac} := by decide
+/-- The triangle with edges opposite to 0, 1 and 2 -/
+def triangle (i : Fin 3) : Finset (Fin 3) := univ.erase i
 
-example : Safe 1 {ab} {bc} := by
-  intro j
-  fin_cases j <;> norm_num [taken,filter_singleton,ab,bc,Sym2.mem_iff]
+/-- After one round on the triangle Maker's last move gives a lead of two at some vertex. -/
+lemma lose {e f g : Fin 3} (h : e ≠ f ∧ e ≠ g ∧ f ≠ g) :
+    ¬ Keeps (lead triangle 1) {g} {e} {f} := by
+  intro k
+  have key : ∀ e f g : Fin 3, e ≠ f ∧ e ≠ g ∧ f ≠ g →
+      ¬ ∀ v, (degree triangle {g, e} v : ℤ) - degree triangle {f} v ≤ 1 := by decide
+  exact key e f g h (last k)
 
-example : ¬ Holds 1 {ac} {ab} {bc} := by
+example : ¬ Keeps (lead triangle 1) univ ∅ ∅ := by
   intro h
-  have k := last h 0
-  have m : taken {ac,ab} 0 = 2 := by
-    unfold taken
-    exact_mod_cast (by decide : (({ac,ab} : Finset Edge).filter (fun e => (0:Fin 3) ∈ e)).card = 2)
-  rw [m] at k
-  norm_num [taken,filter_singleton,bc,Sym2.mem_iff] at k
+  cases h with
+  | intro _ R legal later =>
+    have l := legal 0 (mem_univ _)
+    have k := later 0 (mem_univ _)
+    rcases l with ⟨bad, _⟩ | ⟨f, hf, eq⟩
+    · exact absurd bad (by decide)
+    rw [eq] at k
+    simp only [empty_union, insert_empty_eq] at k
+    fin_cases f
+    · simp at hf
+    · exact lose (e := 0) (f := 1) (g := 2) (by decide) k
+    · exact lose (e := 0) (f := 2) (g := 1) (by decide) k
 
-end GameChecks
+/-- Two distinct labels with the same vertex set give two moves. Breaker gets one. -/
+example : Keeps (fun F _ B => F = ∅ → 1 ≤ degree (fun _ : Bool => ({()} : Finset Unit)) B ())
+    univ ∅ ∅ := by
+  refine .intro (fun h => absurd h (by decide)) (fun e => {!e})
+    (fun e _ => .inr ⟨!e, by cases e <;> decide, rfl⟩) fun e _ => ?_
+  refine .intro (fun _ => ?_) (fun _ => ∅) (fun f hf => ?_) (fun f hf => ?_)
+  · cases e <;> decide
+  · exact absurd hf (by revert e f; decide)
+  · exact absurd hf (by revert e f; decide)
 
+-- There is no opening move on an empty board. The initial condition is still required.
+example : Keeps (lead edge 0) ∅ ∅ ∅ := by
+  exact .intro (by intro v; simp [degree]) (fun _ => ∅) (by simp) (by simp)
+
+example : ¬ Keeps (lead edge (-1)) ∅ ∅ ∅ := by
+  intro h
+  cases h with
+  | intro now => exact absurd (now 0) (by decide)
+
+-- A label with no vertices takes a turn and scores nothing, even on a board with no vertices.
+example : Keeps (fun F M B => F = ∅ → M = {()} ∧ B = ∅ ∧
+    ∀ v : Empty, degree (fun _ : Unit => (∅ : Finset Empty)) M v = 0) {()} ∅ ∅ := by
+  refine .intro (by simp) (fun _ => ∅) (by simp [Reply]) ?_
+  intro e he
+  obtain rfl := mem_singleton.mp he
+  simp only [erase_singleton, sdiff_empty, union_empty]
+  exact .intro (by simp) (fun _ => ∅) (by simp) (by simp)
+
+end Half.Checks

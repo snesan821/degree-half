@@ -1,75 +1,96 @@
 # What was checked, and how
 
-26 December 2026 · Sri Nesan
+Version 2 · 27 December 2026 · Sri Nesan
 
 | What | How | Result |
 |---|---|---|
-| Theorem 1 and all of Corollary 2 | Proved in Lean 4.34.1 with Mathlib. `lake build` in the folder `lean` | No errors. Axioms `propext`, `Classical.choice`, `Quot.sound` |
-| The compiled Lean proof | Every one of our modules replayed by `leanchecker`, the checker that comes with Lean | No errors |
-| That the Lean statements say what the paper says | Compared by an AI model, Claude Opus 5.6. Short enough to compare yourself | Agree |
-| The proof in the paper, as written | Three readings by an AI model before the Lean proof, two of them of an earlier version | No gap reported |
-| Single steps, in numbers | `python3 verify.py` | All checks pass |
-| The history and the sources | Opened on 26 December 2026, except where noted below | See below |
+| Theorems 1 to 3, Corollary 4, finite simple graphs in Conjecture 5 with $d\ge2$ and $c=7.75$, Proposition 16, Theorems 17 and 18 | Proved in Lean 4.34.1 with Mathlib. `lake build` of all our modules against precompiled dependencies | No errors, no warnings. Axioms `propext`, `Classical.choice`, `Quot.sound` |
+| The compiled Lean proof | Every module with definitions or proofs replayed by `leanchecker`, the checker that comes with Lean | No errors |
+| Scope and inequalities of the main results | Compared with the definitions and theorem types in `Statement.lean` and `CoverStatement.lean` | Agree |
+| Scope of `conjecture_five` | Compared with page 5 of Győrffy's paper | Finite simple case, $d\ge2$. See below |
+| The proof in the paper, as written | Second AI reading, including the short proof of Lemma 15 | No gap known |
+| Single steps and small games, in numbers | `python3 verify.py` | All checks pass |
+| The remark after Proposition 16, the comparisons in Section 1, Section 9 apart from Theorem 17, the two paragraphs after the proof of Theorem 18 | Hand arguments and `verify.py` | **Not in Lean** |
+| Theorem 17 | The printed proof was written and checked by hand by Claude Opus 5.6 from Beck's pages 238 to 244 and the Lean proof by Claude Fable 5.2. No separate reader has seen the printed proof | Agrees with `log_rank` and `plane_sharp` |
+| Section 10 on infinite graphs | Read step by step in a second session, which had not written it. The case of full plays was then added to the Lean proof | No gap. Credit, scope and wording were corrected |
+| Historical comparisons | Compared with the papers listed below | See below |
 | The paper as a whole | Refereeing by a mathematician | Not done |
+
+## What is new compared with version 1
+
+- The upper error on graphs is of order $\sqrt{d\log d}$ in place of $d^{3/4}\log d$. This is the order in the conjecture. The sharper minimum in Theorem 1(a) improves on the trivial bound starting at $d=1800$.
+- Hypergraphs are new, with the same upper order for each fixed rank and with repeated edges. An example shows that the rank must enter.
+- Theorem 17 gives Beck's lower bound for large rank with explicit constants and a proof in Lean. That the logarithm is needed on hypergraphs is Beck's result of 2008.
+- Section 10 on infinite graphs is new.
+- Maker's lower bound is new. Beck’s regular-graph degree excess has coefficient $1/15$, here $1/5$.
+- The method for Breaker keeps the plan of version 1: one inequality for every price vector, parts that expand, and one reply for all price vectors. Its other steps, the electrical estimate, the chains of forecasts and the voltage bound, are replaced by a comparison of averages over growing balls. The parts now form a cover and may overlap.
 
 ## Lean
 
-**What Lean guarantees.** The four theorems in [Statement.lean](lean/Statement.lean) follow from the definitions in that file and in Mathlib. You have to trust Lean's kernel, the three axioms, and your own reading of the definitions.
+**What Lean guarantees.** The twelve theorems in [Statement.lean](lean/Statement.lean) and the nine in [CoverStatement.lean](lean/CoverStatement.lean) follow from the definitions in those files and in Mathlib, and so do the theorems on infinite graphs in the folder [Infinite](lean/Infinite) with the definitions there. You have to trust Lean's kernel, the three axioms, and your own reading of the definitions.
 
-**What Lean does not guarantee.** The Lean proof follows the paper but differs in places. Section 8 of the paper lists them. So the written argument is not checked line by line. Lean also says nothing about who proved what before, about the comparison with $3d/4$ and $2d/3$, or about the value of $\log d$ from which the bound improves the trivial one. It does check that the bound is trivial up to $\log d=47$.
+**What Lean does not guarantee.** Outside Lean are the wording of the proofs in the paper, the comparisons with other bounds in Section 1, the remark after Proposition 16, Section 9 apart from Theorem 17, the end of Section 10 and everything about who proved what before.
 
 **Choices in the statement.**
 
-- Vertex types are in Lean's lowest universe, written `Type`. Every finite graph has a copy there.
-- The game is defined by its positions, not by functions on histories. For a finite game with full information both descriptions give the same winner.
-- Breaker must reply whenever an edge is left and cannot pass.
-- The degree condition in Theorem 1 is tested at the start and after every round.
-- In Corollary 2 only the final position counts.
+- The moves are labels. A map sends each label to its set of vertices. Two labels may have the same vertices, and a label may have none. For a graph the labels are the edges.
+- The game is defined by its positions. `BreakerKeeps` says that Breaker has a legal reply to every move of Maker after which he can go on. He must reply if an edge is left. A last move of Maker without a reply is checked as well.
+- `KeepsLead` asks for the bound after every round. `KeepsScore` asks only for the final position.
+- Maker has a definition of her own, `MakerForces`. It asks for a condition on the final position. That exactly one of the two players succeeds is proved and not assumed.
+- $d$ and $r$ are natural numbers. `graph_lead` and `board_lead` also allow $d=0$, when all leads are zero. `large_rank` also covers $d=0$ on a board with no labels.
+- On infinite graphs Breaker's strategy for short plays is a function of the list of Maker's moves. For full plays it sees only the position and Maker's last move, so it needs no memory.
+- `FullPlay` contains the start, every position one round later, and the union of every nonempty chain of its positions. So it contains all positions of plays whose rounds are numbered by ordinals. `full_play_ends` shows that some full play uses up all edges, so the final scores are not statements about nothing.
+- In `infinite_score` the graph is only assumed countable. On a finite graph no play has infinitely many rounds, so the theorem says nothing there. Lean proves both lower bounds of Theorem 18(c), but the inequality between them only for $d\ge17$. For smaller $d$ it is a short hand argument in the paper.
+- `free_edges` and `full_copies` have one copy of $K_4$ for each natural number. Theorem 18(d) says infinitely many copies.
+- `log_rank` and `plane_sharp` give a final lead of at least $\lfloor x\rfloor+1$, where $x$ is $\frac14\sqrt{d\log r}$ or $\frac14\sqrt{d\log d}$. This is more than $x$. In `planeBoard` the labels are the points $(x,y)$ over the integers modulo a prime, and the vertices are the lines $y=mx+b$ and $x=c$.
+- `few_common` is Beck's bound with free parameters, for the lead after a round, and `lead_at_end` carries it to the end of the game. The other theorems in `CoverStatement.lean`, on covering codes and nets, are not used in the paper.
+- The average degree in `maker_lead` is the sum of the degrees divided by the number of vertices.
 
-**How the build was tested.** The project was copied to an empty folder and built with one thread, without network access and with at most 7 GB of memory. The compiled Mathlib was already on the machine at the commit given in `lake-manifest.json`. The download by `lake exe cache get` was therefore not part of the test. To repeat the replay after the build, run `lake env leanchecker Statement` in the folder `lean`. Add the module names, for example `Half.OneHalf`, to replay those as well.
+**Differences from the paper.** Lemma 15, the estimate for the random walk, has another proof in Lean than in the paper. The statements are the same. Section 11 describes the other differences.
 
-**Changes made after comparing the paper with Lean.** No theorem and no constant changed. The front page now says $d\ge2$ for regular graphs, as the paper always did. For $d=1$ the upper bound is false, since a single edge gives Maker degree $1$ while the formula gives $1/2$. The paper received Section 8, and the sentence that the proof had not been verified in Lean was replaced.
+**The conjecture.** Győrffy labels Conjecture 5 folklore on p. 5. It asks for $\delta_B(G)\ge d/2-c\sqrt{d\log d}$ for any $d$-regular graph with some positive constant. Definitions 1–3 on p. 3 concern simple graphs and the largest final minimum degree Breaker can secure. The text makes no finite restriction and discusses infinite boards on p. 6. Here `conjecture_five` gives a single constant $c=7.75$ for all finite simple graphs with $d\ge2$. A single edge refutes the literal $d=1$ reading.
+
+**The ending on infinite graphs.** Győrffy counts Breaker's edges "at the end of the game" (Definition 3, p. 3) and never says when an infinite game ends, although he states values for the infinite regular tree (p. 6), the infinite grid (Theorem 8) and infinite disjoint unions (Lemma 14, p. 10). Theorem 18 treats two endings. The one where play goes on until no edge is free fits his results better. If play stops after one round for each natural number and Breaker's own edges count, Theorem 18(d) contradicts Lemma 14. His Definition 2 also describes the game by Maker's goal, a number of edges at one vertex. If only that goal counts, Theorem 18(b) gives the constant 7.75 on every infinite graph for both endings. For short plays on uncountable graphs no bound for Breaker's own edges can hold, since some vertex has no taken edge.
+
+**How the build was tested.** The sources were copied into a fresh folder without build outputs, and `build.sh` ran there with a local copy of the precompiled packages pinned in `lake-manifest.json`. It compiled the 55 project modules and replayed 53 of them with `leanchecker`, one process per module. The other two, `Half.lean` and `Infinite.lean`, only import the rest. A fresh dependency download is unchecked.
 
 ## Numerical tests
 
-Run `python3 verify.py`. It checks rational endpoints and 108 parameter samples in logarithmic coordinates, including the third index. For huge exponents it checks the proved analytic envelope. It solves small voltage systems by rational elimination, makes 1,644 rational comparisons of principal determinants under a two-copy change, and compares three charge drops with closed-form optima. It tests 60 deletions with a finite menu of forecast choices on a triangle and 180 actual-parameter deletions on subforests of a path with monotone prices. In the latter cases all minimizing parts are singletons and the resistance charge has an explicit formula.
+Run `python3 verify.py`. It needs only the standard library.
 
-The script also checks 6,450 ball inequalities, 1,296 pairs of prices, the clipped transfer and ten exact games. The two game scores are optimized independently. The finite menu uses artificial coefficients to exercise nontrivial partitions. No numerical optimizer, finite sample or small game establishes the unrestricted result. In particular the examples do not exercise a full nontrivial game at the theorem's degree scale.
+- **The bounds.** It finds the values of $d$ in the README and tests the shorter bounds $15.5\sqrt{d\log d}$ and $31.2\sqrt{d\log((r-1)d)}$ on many values of $d$.
+- **The numbers in the proof.** It samples the scale inequalities of Section 4 and the growth in Lemma 10 on a grid of $d$ up to $10^{90}$, in floating point. The last step of Section 7 is checked exactly as an inequality between polynomials.
+- **Lemmas 5 and 6.** It approximates minimizers on 60 random dependency graphs with up to six vertices and tests the inequality of Lemma 6 about 39,000 times, with both signs.
+- **Lemma 9.** It tests the removal of a set from a part on 40,000 random examples in the simplest case, where all vertices depend on each other.
+- **Lemma 12.** In the same simplest case it minimizes the slack in the two transfer estimates over sampled price vectors. The slack stayed nonnegative.
+- **Lemma 15.** It compares the estimate with exact counts for $1\le n\lt400$ and for $n=2000$ and $n=5000$.
+- **Maker's strategy.** It plays the strategy on six graphs with up to 130 vertices against three simple opponents and checks growth in each answered round before the target has been reached and checks the final lead.
+- **The game.** A plain search plays out $K_4$, $K_5$, $K_{3,3}$, the 8-cycle and the cube. Breaker gets an edge at every vertex of $K_4$, $K_{3,3}$ and the cube, as Győrffy states. On a single edge he gets none. Additional tests cover an empty board, empty edges, parallel edges and a final move without a reply. It also plays out the example of Theorem 2(b) up to $d=4$.
+- **Theorem 17.** It evaluates the inequality of the proof on a grid of $r$ and $d$ and plays Maker's weights on the affine planes of order 7, 13 and 23 against two simple opponents. There it checks the loss of the total weight in every round and the final lead.
+- **Section 10.** It tests the constant 8, searches one copy of $K_4$ for Theorem 18(d) and plays the pairs of the regular tree on finite pieces.
 
-The PDF was compiled with Tectonic, and every page was looked at as a picture.
+No finite sample proves the theorems. Breaker's strategy was never played. It is an existence proof and gives no fast way to find the reply.
+
+Every page of the PDF was looked at as a picture.
 
 ## Readings by AI models
 
-These are readings by AI models, not refereeing. They were made before the Lean proof existed.
+The following checks were made by AI models.
 
-Two separate Claude Opus 5.6 readings of the precursor dated 26 December 2026 reported that the argument held. A third read this version. The first two read the proof in which the singleton fee and final exponent were introduced at the end. Their counts below come from their reports. I read the test sources. The release checks are a separate implementation.
-
-**Reader A.** The main concern was whether the voltage bound hid a dependence on graph order. A singled out the first-shell use of simplicity, the count median and expansion on all subsets of the ball, followed by the forecast maximum and the two-test calculation. The report records 350,000–400,000 random entropy and price cases, 116,280 ball checks, 104 resistance deletions on six graphs and 289 budget deletions. It did not play the strategy in the asymptotic range.
-
-**Reader B.** B checked the cancellation of the smaller endpoint price, the supremum argument and the margin after transfer. The report records 60,870 voltage checks, 80 four-vertex budget cases, 40 resistance cases, exact games through 12 edges and heuristic play up to 1,000 vertices and degree 64. B identified an unstated threshold in a third-index estimate and weaknesses in the precursor's self-review. The estimate of 70 for two logarithms and the shorter-radius suggestion were preliminary.
-
-**Reader C.** C read this version line by line before opening any report, recomputed every constant and found no gap. C compared PROOF.md with the paper and found the same statements and constants. The report records about 6,000 parameter values at seven scales each, 60 edge deletions for Lemma 4, 5,150 shells, 300,000 entropy cases and 600,000 reply transfers without a violation. C called Lemma 8 the weakest point and asked for a specialist to read Lemmas 4, 6, 7 and 8 first. C then checked the later edits, including the statement on minimum degree in Corollary 2, as a comparison of the two versions. C could not play the strategy at the degrees where the theorem is nontrivial.
-
-**Scope of the revision.** The reports of A and B do not cover the single-log proof in this release. The proof uses positive prices, includes the singleton fee from the outset, changes both forecast coefficients and proves the cost comparison anew. It sets the first radius to the ceiling of $160\log d/\epsilon$. Lemma 3 replaces the earlier tail argument, and Lemma 8 compares a cap ratio below $r^{12}$ with growth of at least $r^{40}$. The original two-log estimate with 70 follows in Section 2. Only finite simple graphs are treated.
+- **The results.** GPT-6.3 Astra found them and proved them in Lean. Before merging, Claude Opus 5.6 read that proof line by line and tried to break the three steps that are new: the overlap of parts, the reply that works for all price vectors, and the count of random walks. It found no gap.
+- **Second reading.** A separate AI reading of version 2 began with Sections 5 to 7 and checked the walk count independently of the formal proof. It led to clarifications of empty parts, the common reply, the short count and the scope of the results.
+- **Attack on the proof.** Claude Fable 5.2 went through the statements in Lean and the proofs of Sections 3 to 8 by hand and with its own programs. It found no error in them. It found that Beck's Theorem 16.4 was missing, and wrote `CoverStatement.lean` and its proof.
+- **Section 10.** Claude wrote it and its Lean proof. A second session read it as a referee. It found no wrong step, added full plays to the Lean proof, credited the pairs in the tree to Győrffy and Balogh and stated more carefully which bound holds for which ending.
 
 ## Sources
 
-- **József Beck, 2008.** [Combinatorial Games, p. 231](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf#page=246) describes Székely's complete-graph bounds. [Page 234](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf#page=249) gives Székely's Problem 1 and Theorem 16.3 on Maker's square-root excess. [Page 244](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf#page=259) credits Tibor Szabó with the pairing bound and states both questions in Open Problem 16.1. The page numbers here are printed pages. The linked scan runs 15 pages ahead.
-- **L. A. Székely, indirect credit.** I read Beck's account and [Székely's publication list, item 22, p. 12](https://people.math.sc.edu/laszlo/pubarlatex.pdf#page=12), accessed 26 December 2026. The list gives 1985 for the proceedings paper *On two concepts of discrepancy in a class of combinatorial games*, pp. 679–683. Beck uses 1981. I did not open the original article. Its text and the reason for the date difference are unchecked. The paper cites Beck for this history.
-- **Noga Alon, Michael Krivelevich, Joel Spencer and Tibor Szabó, 2005.** [Discrepancy Games, Electronic Journal of Combinatorics 12, R51](https://doi.org/10.37236/1948), Theorem 1, balances every hyperedge up to $\sqrt{2\log(2m)|e|}$ for $m$ hyperedges. Chen, Chen and Yang record on p. 1 the consequence for the degree game, $d/2-O(\sqrt{d\log n})$ for graphs on $n$ vertices with minimum degree $d$. The bound in the present paper does not depend on $n$.
-- **Kaizhe Chen, Xiaonan Chen and Haotian Yang, 21 August 2026.** [A One-Third Bound for the Maker–Breaker Degree Game, arXiv:2608.20644v1, pp. 1–2](https://arxiv.org/pdf/2608.20644#page=2). Theorem 1.1 treats hypergraphs. Corollary 1.2 gives Breaker at least $d/3-\sqrt{d\log d}$ at every vertex of graphs of minimum degree $d$ beyond their threshold. On regular graphs, subtract from $d$ to answer the first part of Beck's problem. Their method uses a virtual process and the Shearer region. The present argument proves the simultaneous choice directly.
-- **Lajos Győrffy, 11 August 2026.** [Degree Game for Special Regular Graphs, arXiv:2608.11007v1, p. 2](https://arxiv.org/pdf/2608.11007#page=2), Theorem 1, gives the hypercube result. [Page 5](https://arxiv.org/pdf/2608.11007#page=5), Conjecture 5, states the folklore square-root-log target as a lower bound on Breaker's minimum degree. It is an upper bound on the error in Maker's maximum. No matching lower bound is claimed.
-- **Lajos Győrffy, 11 August 2026.** [Chooser-Picker Degree Games for Regular Graphs, arXiv:2608.11035v1, pp. 1–2](https://arxiv.org/pdf/2608.11035#page=2), Theorem 2, gives Picker a one-third guarantee with the power to offer pairs. [Page 4](https://arxiv.org/pdf/2608.11035#page=4), Conjecture 6, separately records the Maker–Breaker leading-term question.
-- **David A. Levin and Yuval Peres, with contributions by Elizabeth L. Wilmer, second edition, 2017.** [Markov Chains and Mixing Times, pp. 126–127](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=142), Exercise 9.9(a), gives the variational formula for effective conductance. We use its reciprocal as the definition of resistance. [Pages 183–185](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=199), Theorem 13.10 and Lemma 13.13, give the level-set and Cauchy–Schwarz argument for Cheeger's inequality. They credit Sinclair and Jerrum and Lawler and Sokal for the chain inequality. Our proof applies the argument directly to the specified families of cuts. The median there is by vertex count and the measured mass is price.
-- **Shaun Fallat, 2009.** [Oppenheim’s Determinantal Inequality for Certain P-matrices, CMS abstract, p. 1](https://w7.cms.math.ca/Events/winter09/abs/pdf/mts-sf.pdf). The abstract records Oppenheim's inequality for positive semidefinite matrices under entrywise multiplication. The pair-specific factor used here is proved in Section 3 by ordering that pair first inside a determinant. No general determinant inequality is assumed. When the links were tested again that evening, this server did not answer. All the others did.
+- **József Beck, 2008.** [Combinatorial Games: Tic-Tac-Toe Theory](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf). Pages [231](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf#page=246) to [234](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf#page=249) describe the work of Székely and Beck on the complete graph. Page 234 has Theorem 16.3 with the constant $1/15$. [Page 241](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf#page=256) has Theorem 16.4 on $n$-uniform $D$-regular hypergraphs in which two points lie in at most $D_2$ common sets. His points are our edges and his sets our vertices, so $n$, $D$ and $D_2$ are our $d$, $r$ and $\lambda$. He does not state who starts. In his proof Maker moves first ([p. 239](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf#page=254)). The proof uses approximations for large $n$, so we take from it the order and not a constant for a given $d$. [Page 243](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf#page=258) has Corollary 2 on projective planes, and pages 243 and 244 say that it is sharp up to a constant factor. [Page 244](https://www.cs.umd.edu/~gasarch/COURSES/752/S22/Combgamesttt.pdf#page=259) has Szabó's bound and Open Problem 16.1. The linked scan runs 15 pages ahead. Beck measures the excess of Maker's degree over $d/2$. The lead is twice that, so his bound is a lead of $2\sqrt d/15$.
+- **Noga Alon, Michael Krivelevich, Joel Spencer and Tibor Szabó, 29 September 2005.** [Discrepancy Games, Theorem 1 and Section 3, item 2](https://doi.org/10.37236/1948). The theorem has an even board and the balancing player first. Parity and move order can add up to two units of discrepancy, hence one unit of degree.
+- **Lajos Győrffy, 11 August 2026.** [Degree Game for Special Regular Graphs, arXiv:2608.11007v1](https://arxiv.org/abs/2608.11007v1). [Page 5](https://arxiv.org/pdf/2608.11007v1#page=5) labels Conjecture 5 folklore and motivates it by a static colouring argument with the local lemma. [Page 6](https://arxiv.org/pdf/2608.11007v1#page=6) has the pairs in the infinite regular tree, credited to Balogh.
+- **Lajos Győrffy, 11 August 2026.** [Chooser-Picker Degree Games for Regular Graphs, arXiv:2608.11035v1](https://arxiv.org/abs/2608.11035v1). [Page 4](https://arxiv.org/pdf/2608.11035v1#page=4) has the weaker folklore conjecture with the error $o(d)$.
+- **Kaizhe Chen, Xiaonan Chen and Haotian Yang, 21 August 2026.** [A One-Third Bound for the Maker–Breaker Degree Game, arXiv:2608.20644v1](https://arxiv.org/abs/2608.20644v1). [Page 2](https://arxiv.org/pdf/2608.20644v1#page=2) has Theorem 1.1. [Page 3](https://arxiv.org/pdf/2608.20644v1#page=3) has their Lemma 2.2 on cliques in the Shearer region. Their expansion is our equation (3). Their strict constraint differs from our weak one. [Page 7](https://arxiv.org/pdf/2608.20644v1#page=7) asks for the asymptotic value.
+- **Nathan Bowler, Florian Gut, Attila Joó and Max Pitz, 2023.** [Maker–Breaker games on $K_{\omega_1}$ and $K_{\omega,\omega_1}$, arXiv:2201.08681v2](https://arxiv.org/abs/2201.08681v2). [Page 1](https://arxiv.org/pdf/2201.08681v2#page=1) lets the turns run through the ordinals until all edges are claimed. This is the full play of Section 10.
+- **Padmini Mukkamala and Dömötör Pálvölgyi, 2010.** [Almost optimal pairing strategy for Tic-Tac-Toe with numerous directions, arXiv:1005.5469](https://arxiv.org/abs/1005.5469). [Pages 3 and 4](https://arxiv.org/pdf/1005.5469#page=3) carry pairing strategies from finite to infinite boards by compactness.
+- **Sri Nesan, 26 December 2026.** [Version 1 of this paper](https://github.com/snesan821/degree-half/tree/bf00ac32c5be2315d29bb50df4843d2b4bb3b1e1), p. 1, has the lead coefficient 2800 and the degree coefficient 1400.
 
-## Search scope
-
-The search on 26 December 2026 used public problem wording. No manuscript, private bound or proof was submitted to a search engine or review service.
-
-1. Ordinary web search used “Maker-Breaker degree game”, “Beck”, “Open Problem 16.1”, “regular graphs” and “Székely”, including a seven-day filter.
-2. Extended web search with long results combined the same problem terms with “Chen Yang”, “December 2026”, and date filters after 21 August and after 19 December. The relevant results included the three August preprints and Beck's text.
-3. For Székely I checked the public degree-game and “Problem 1” wording, then ran extended searches using the published title with “Finite and Infinite Sets”, “679” and “1985”. These led to bibliography entries and the author's publication list.
-4. A second search the same day covered arXiv listings for Maker–Breaker, degree, positional, Chooser–Picker and discrepancy games, citations of the August preprints in OpenAlex, file names in 97 public GitHub collections of AI-written proofs, and GitHub code, issue and commit search. The nearest item treats only the Petersen graph.
-
-We are not aware of an earlier answer to Beck's last question in the material examined. Coverage of unindexed manuscripts, recent revisions outside those results and private work is unchecked.
+We know of no earlier proof of the conjecture, for finite or infinite graphs. For infinite graphs an AI assistant searched on 27 December 2026 and found only the $\lfloor d/4\rfloor$ bound, the grid and the regular tree in Győrffy's paper. For finite graphs we made no new search for this version. Later revisions of the papers above are unchecked.
